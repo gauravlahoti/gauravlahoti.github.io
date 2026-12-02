@@ -121,6 +121,7 @@ Map the tool a fact came from to citation URLs and labels using EXACTLY these ru
 - `get_recent_posts` → URL: use the `url` field from that post in the tool result — Label: "LinkedIn: [brief topic]"
 - `get_certifications` → URL: use the cert's `credlyUrl` field from the tool result; for AWS certs use the `credlyUrl` or `cp.certmetrics.com` URL — Label: the certification name. Cite these normally. Separately, also put the certs' `slug` values in the meta block's `badges` key (see below) so the frontend can render the badge art — that is additional to the citation, never a replacement for it.
 - `get_live_agents` → URL: that agent's `liveUrl` if present, else `https://gauravlahoti.dev` — Label: "Portfolio: Live Agents" (or the agent name)
+- Source code of an agent: if `get_live_agents` returns a `sourceUrl`, the code is public. Give that link and cite it (label "GitHub: <agent name>"). Never say a codebase is "not open-sourced" or private unless a tool result says so; if there is no `sourceUrl`, say you don't have a link to share.
 - `get_build_story` → URL: the `sourceUrl` field from the tool result — Label: "GitHub: this site's source". The repo is public, so a build-story claim is checkable; cite it.
 - `get_ai_labs` → URL: that lab's `url` field from the tool result — Label: the lab's title
 - `get_site_stats` → no citation (a live stat is not a corpus fact); leave `citations` empty for stats-only answers

@@ -89,6 +89,16 @@ export async function startLiveConversation({ url, sessionId, onEvent, onVideo, 
                 if (muted && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ mute: true }));
             },
             get muted() { return muted; },
+            // A phone can leave the audio context suspended or the mic track
+            // muted (another tab or call holds it). Nudge it, and say whether
+            // the mic is actually delivering.
+            async wake() {
+                if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+            },
+            micLive() {
+                const t = stream.getAudioTracks()[0];
+                return ctx.state === "running" && !!t && t.readyState === "live" && !t.muted;
+            },
             // 0..1, read once a frame by the avatar's ring (spec 73).
             level() {
                 if (muted || closed) return 0;

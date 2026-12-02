@@ -394,6 +394,9 @@ export function initAgentWidget(root, profile, pageSessionId) {
     function resetConvoControls() {
         const c = convoControls;
         if (!c) return;
+        // After a real call the button should read as a fresh start, not
+        // "Keep talking" on a mic that just closed.
+        if (!convo) faceAnswered = false;
         c.start.hidden = false;
         c.start.disabled = false;
         c.start.textContent = startLabel();
@@ -467,8 +470,23 @@ export function initAgentWidget(root, profile, pageSessionId) {
         syncMinimizeLabel();
         // The ring hears the visitor. No arrival here: the face already built
         // itself when Avatar mode opened, and playing it again read as a glitch.
-        avatar.setMicLevel(() => (s.live ? s.live.level() : 0));
+        let heardAnything = false;
+        avatar.setMicLevel(() => {
+            const lv = s.live ? s.live.level() : 0;
+            if (lv > 0.02) heardAnything = true;
+            return lv;
+        });
         liveRegion.textContent = "Conversation started. Atlas is listening.";
+        // Mobile browsers sometimes leave the mic silent. Retry the audio
+        // context once, then tell the visitor instead of "listening" forever.
+        s.live.wake();
+        setTimeout(() => {
+            if (convo !== s || !s.live || heardAnything || s.live.muted) return;
+            s.live.wake();
+            if (!s.live.micLive()) {
+                showConvoHint("I can't hear you. Check the mic isn't in use by another app or tab, then tap End and start again.");
+            }
+        }, 6000);
     }
 
     function toggleConvoMute() {

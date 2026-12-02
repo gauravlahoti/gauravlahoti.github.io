@@ -437,7 +437,9 @@ async def get_live_agents(agent_name: str | None = None) -> list[dict]:
 
     Returns:
         A list of agent dicts, each: {name, role, status, headline,
-        description, value, stack, liveUrl}. When `agent_name` matched, each
+        description, value, stack, liveUrl, sourceUrl}. `sourceUrl` is the
+        public GitHub repo when one exists; if it is null, say the source link
+        isn't listed rather than claiming the code is private. When `agent_name` matched, each
         also carries {techDecisions}.
     """
     agents = await corpus_live.get_agents()
@@ -464,7 +466,9 @@ async def get_live_agents(agent_name: str | None = None) -> list[dict]:
         live_url = None
         for link in a.get("links", []):
             href = link.get("href", "")
-            if href.startswith("http"):
+            label = (link.get("label") or "").lower()
+            # "View code" points at the repo, not a running demo.
+            if href.startswith("http") and "github.com" not in href and "code" not in label:
                 live_url = href
                 break
         entry = {
@@ -476,6 +480,16 @@ async def get_live_agents(agent_name: str | None = None) -> list[dict]:
             "value": a.get("value"),
             "stack": a.get("stack", []),
             "liveUrl": live_url,
+            # The repo link, when the agent has one. Without this the model
+            # never sees it and guesses the code is private.
+            "sourceUrl": next(
+                (
+                    l.get("href")
+                    for l in a.get("links", [])
+                    if "github.com" in (l.get("href") or "")
+                ),
+                None,
+            ),
         }
         if detailed:
             # Only on a targeted lookup: carrying the rationale for all four
