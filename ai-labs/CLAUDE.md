@@ -17,6 +17,7 @@ It's the nav's "AI Lab" destination (`/ai-labs/`) and the parent folder for ever
 | `ai-labs/agent-ready/` | Agent-Ready Web (WebMCP demo) — see its own `CLAUDE.md` |
 | `ai-labs/rag-lab/` | RAG Lab redirect stub — see its own `CLAUDE.md` |
 | `ai-labs/agentic-harness/` | Agentic Harness redirect stub (hosted guided tour) — see its own `CLAUDE.md` |
+| `ai-labs/switchboard/` | Switchboard redirect stub (hosted guided tour) — see its own `CLAUDE.md` |
 
 Every page here carries the `gauravlahoti.dev` wordmark (`.brand-wordmark`, styled in
 `assets/css/layout.css`) in its "© year" footer line, besides the nav pill. When you add a

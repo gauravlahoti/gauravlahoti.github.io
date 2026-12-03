@@ -4,7 +4,7 @@
 // Also run at the end of gen-post-pages.mjs, so /add-post keeps it current.
 //
 // Lists the static pages plus every insight that has a page on disk.
-// Redirect stubs (ai-labs/rag-lab, ai-labs/agentic-harness) point off-site,
+// Redirect stubs (ai-labs/rag-lab, ai-labs/agentic-harness, ai-labs/switchboard) point off-site,
 // so they are deliberately left out.
 
 import { readFileSync, writeFileSync, existsSync } from "fs";

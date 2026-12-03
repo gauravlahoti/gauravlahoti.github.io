@@ -67,6 +67,23 @@
       "href": "/ai-labs/agentic-harness/",
       "internal": false,
       "cta": "Take the Guided Tour"
+    },
+    {
+      "id": "switchboard",
+      "num": "06",
+      "status": "LIVE",
+      "title": "Switchboard",
+      "tagline": "Fast decisions, deep reasoning",
+      "atlasPrompt": "When does an agent need a big model and when doesn't it?",
+      "description": "Most agents use one big model for everything. Take a voiced tour of an IT service desk agent that splits the work: a fast model makes the quick judgments, and a slow reasoning model only steps in where it earns its cost.",
+      "tags": [
+        "Agents",
+        "System 1 / System 2",
+        "Guardrails"
+      ],
+      "href": "/ai-labs/switchboard/",
+      "internal": false,
+      "cta": "Take the Guided Tour"
     }
   ],
   "teaser": "// more concepts in flight, added as I find better ways to explain them"
