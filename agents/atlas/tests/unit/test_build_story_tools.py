@@ -192,6 +192,16 @@ class TestLiveAgentsCarryRationale:
         )
 
     @pytest.mark.asyncio
+    async def test_harness_exposes_public_repo_not_as_live_url(self) -> None:
+        # Atlas told a visitor the harness code wasn't open-sourced because the
+        # "View code" link was dropped. The repo must come back as sourceUrl,
+        # and must never be mistaken for the running demo.
+        agents = await tools.get_live_agents(agent_name="agentic harness")
+        assert len(agents) == 1
+        assert agents[0]["sourceUrl"].startswith("https://github.com/")
+        assert "github.com" not in (agents[0]["liveUrl"] or "")
+
+    @pytest.mark.asyncio
     async def test_unfiltered_list_stays_slim(self) -> None:
         # The rationale is ~4x the summary payload across all agents, and this
         # tool answers plenty of questions that never need it. Keep the
