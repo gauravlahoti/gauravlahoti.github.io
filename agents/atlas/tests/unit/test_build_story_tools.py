@@ -179,6 +179,15 @@ class TestGetBuildStory:
             assert story["sourceUrl"].startswith("https://github.com/")
 
 
+class TestBuildStoryAgentRepos:
+    @pytest.mark.asyncio
+    async def test_agent_repos_are_separate_from_site_repo(self) -> None:
+        story = await tools.get_build_story()
+        repos = {r["agent"]: r["sourceUrl"] for r in story["agentRepos"]}
+        assert repos["Agentic Harness"].endswith("/agentic-harness")
+        assert repos["Agentic Harness"] != story["sourceUrl"]
+
+
 class TestLiveAgentsCarryRationale:
     @pytest.mark.asyncio
     async def test_named_agent_carries_tech_decisions(self) -> None:

@@ -549,7 +549,9 @@ async def get_build_story(section: str | None = None) -> dict:
 
     Returns:
         Bare: {summary (list of sentences), sections (the names above),
-        sourceUrl (the public repo)}. With a matched `section`: the same, plus
+        sourceUrl (the public repo of THIS SITE only), agentRepos (agents with
+        their own public repos: cite one of these when the visitor asks for
+        a specific agent's code, not sourceUrl)}. With a matched `section`: the same, plus
         that section's list of {label, detail} under its own name.
 
         The full detail is four sections of several items each, which is why
@@ -568,7 +570,22 @@ async def get_build_story(section: str | None = None) -> dict:
         "summary": story.get("summary", []),
         "sections": list(_BUILD_STORY_SECTIONS),
         "sourceUrl": story.get("sourceUrl"),
+        "sourceUrlIsFor": "this portfolio site only",
     }
+    # Some agents (the Agentic Harness, for one) live in their own public
+    # repos. Without these the model hands out the site's repo for a question
+    # about an agent's code. Best effort: a corpus miss just omits the field.
+    try:
+        repos = [
+            {"agent": a.get("name"), "sourceUrl": link["href"]}
+            for a in await corpus_live.get_agents()
+            for link in a.get("links", [])
+            if "github.com" in (link.get("href") or "")
+        ]
+    except Exception:  # noqa: BLE001 - never fail a build question over this
+        repos = []
+    if repos:
+        out["agentRepos"] = repos
     if section:
         key = section.strip().lower()
         # An unrecognised section falls back to the summary form rather than
