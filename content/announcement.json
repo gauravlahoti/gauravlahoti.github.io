@@ -1,11 +1,11 @@
 {
   "_readme": "Top-of-page announcement. Shows for 7 days from startsOn, then disappears on its own. Set kind to post or lab. Edit this one file to change it.",
-  "id": "system-one-models-2026-11-23",
+  "id": "switchboard-llm-calls-2026-12-03",
   "kind": "post",
-  "text": "Your agent's small decisions don't need an LLM. Meet System One models.",
-  "mobileText": "Meet System One models.",
+  "text": "Half my agent's model calls never touched an LLM.",
+  "mobileText": "Half the calls skip LLMs",
   "cta": "Read the post",
-  "href": "https://www.linkedin.com/feed/update/urn:li:activity:7530635247575531520/",
-  "startsOn": "2026-11-23",
+  "href": "https://www.linkedin.com/posts/glahoti_agenticai-aiarchitecture-aiagents-ugcPost-7534230945210609664-z1M-/",
+  "startsOn": "2026-12-03",
   "durationDays": 7
 }
