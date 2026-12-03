@@ -33,7 +33,7 @@ list, not whack-a-mole.
 
 | # | Check | How |
 |---|---|---|
-| 1.1 | On `main` | current branch is `main`; if not, tell user to merge their feature branch first via `/ship` |
+| 1.1 | On `main` | current branch is `main`; if not, tell user to merge their feature branch first via `/ship-pr` |
 | 1.2 | `origin` remote configured | `git remote -v` lists `origin` (fetch + push) |
 | 1.3 | Deploy workflow present | `.github/workflows/deploy.yml` exists. If missing, tell user to run `/implement-spec 09` |
 | 1.4 | `.nojekyll` present | `test -f .nojekyll`. Without it, GH Pages runs Jekyll and silently drops `_`-prefixed paths |
@@ -183,7 +183,7 @@ and writes them to D1 so the live Perspectives chips stay fresh.
 
 - **Don't** force-push, `--no-verify`, or `--amend` an already-pushed commit.
 - **Don't** edit `.github/workflows/deploy.yml` from this command. Workflow
-  changes go through a normal feature branch + `/ship`.
+  changes go through a normal feature branch + `/ship-pr`.
 - Tell the user if there's anything specific to verify in the browser
   (e.g. a new section, new dataset) — pull the relevant snippet from the
   most recent commit subject.

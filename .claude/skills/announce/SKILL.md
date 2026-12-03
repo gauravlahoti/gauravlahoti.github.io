@@ -114,5 +114,5 @@ small layout shift comes back.
 
 Say what was written and when it ends. Tell the user to preview it on
 `http://localhost:5173` (hard-refresh, and clear the `ann-dismissed` key in
-localStorage if they dismissed the old one). Offer `/ship` then `/publish` to
+localStorage if they dismissed the old one). Offer `/ship-pr` then `/publish` to
 make it live. Do not run them unless asked.
