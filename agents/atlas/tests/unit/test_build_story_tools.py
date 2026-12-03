@@ -179,6 +179,15 @@ class TestGetBuildStory:
             assert story["sourceUrl"].startswith("https://github.com/")
 
 
+class TestBuildStoryAgentRepos:
+    @pytest.mark.asyncio
+    async def test_agent_repos_are_separate_from_site_repo(self) -> None:
+        story = await tools.get_build_story()
+        repos = {r["agent"]: r["sourceUrl"] for r in story["agentRepos"]}
+        assert repos["Agentic Harness"].endswith("/agentic-harness")
+        assert repos["Agentic Harness"] != story["sourceUrl"]
+
+
 class TestLiveAgentsCarryRationale:
     @pytest.mark.asyncio
     async def test_named_agent_carries_tech_decisions(self) -> None:
@@ -190,6 +199,16 @@ class TestLiveAgentsCarryRationale:
             "Atlas surfaced no techDecisions — the 'why did he build it that "
             "way?' answer is unreachable again"
         )
+
+    @pytest.mark.asyncio
+    async def test_harness_exposes_public_repo_not_as_live_url(self) -> None:
+        # Atlas told a visitor the harness code wasn't open-sourced because the
+        # "View code" link was dropped. The repo must come back as sourceUrl,
+        # and must never be mistaken for the running demo.
+        agents = await tools.get_live_agents(agent_name="agentic harness")
+        assert len(agents) == 1
+        assert agents[0]["sourceUrl"].startswith("https://github.com/")
+        assert "github.com" not in (agents[0]["liveUrl"] or "")
 
     @pytest.mark.asyncio
     async def test_unfiltered_list_stays_slim(self) -> None:

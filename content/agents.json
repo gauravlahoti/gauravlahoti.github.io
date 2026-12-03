@@ -502,5 +502,132 @@
         "href": "https://github.com/gauravlahoti/agentic-harness"
       }
     ]
+  },
+  {
+    "id": "switchboard",
+    "name": "Switchboard",
+    "subtitle": "Fast Decisions, Deep Reasoning",
+    "role": "IT Service Desk Agent",
+    "status": "LIVE",
+    "headline": "An IT service desk agent that splits the work between a fast System 1 model and a slow System 2 model, shown in a voiced tour.",
+    "description": "Switchboard fixes employees' IT problems, like a locked account or a broken laptop. Most agents send everything to one big model. Switchboard works the way a person does. A small, fast decision model (TypeSafe Jev, System 1) answers the typed questions: is this a real request, is this person allowed, does this action need approval. Gemini (System 2) only steps in to understand the problem, load the right specialized knowledge, use tools and write the reply. The hosted version is a guided tour that replays real recorded requests, so it needs no key and costs nothing to watch.",
+    "value": "Shows where an expensive reasoning model is worth its cost and where it is not. Guardrails, routing and permission checks run in one cheap call of about half a second. Gemini runs at most once per request, on the smallest tier that fits the work. Every write action waits at a safety gate, and the gate fails closed: no approver, no action.",
+    "stack": [
+      "Python",
+      "Google ADK",
+      "TypeSafe Jev",
+      "Gemini",
+      "FastAPI",
+      "SSE",
+      "Cloud Run",
+      "Plain JS"
+    ],
+    "diagramSvg": "agent-portfolio/diagrams/switchboard-v1.svg?v=8",
+    "diagramAlt": "Switchboard as a graph. A request enters intake, which resolves who is asking. Input guardrails, a Jev System 1 check, either decline the request with no model call, hold it for a specialist, or let it proceed. Understand request, a second Jev check, routes it to a quick reply, a specialist, or the Resolution agent, a Gemini System 2 loop with specialized knowledge and tools. Any write tool passes the safety gate first, which pauses for a named human approver.",
+    "steps": [
+      {
+        "n": 1,
+        "label": "Find out who is asking",
+        "detail": "Before any model runs, a fixed rule resolves the person making the request: their team, their role and the tools they may use. Nothing in the message can change that."
+      },
+      {
+        "n": 2,
+        "label": "Check the request",
+        "detail": "Jev reads the message once and answers three typed questions: is it an attack, is it trying to hijack the agent, is it an IT matter at all. Attacks and off-topic requests get a fixed reply with no model call. Anything sensitive is held for a person."
+      },
+      {
+        "n": 3,
+        "label": "Understand the problem",
+        "detail": "A second Jev call asks eight quick questions about what the person wants: a greeting, a how-to, a locked account, a security matter. It also picks the tools that could help and the Gemini tier that suits the work."
+      },
+      {
+        "n": 4,
+        "label": "Route it",
+        "detail": "Code, not a model, sends the request down one path. A greeting goes to a quick reply, a security matter goes to a specialist, and real IT work goes to the resolution agent."
+      },
+      {
+        "n": 5,
+        "label": "Do the work",
+        "detail": "Gemini loads the specialized knowledge for that kind of problem, then calls only the tools the person is allowed to use. It runs on the Lite, Mid or Strong tier that Jev chose."
+      },
+      {
+        "n": 6,
+        "label": "Gate every write",
+        "detail": "Before a tool that changes something runs, Jev checks the person is entitled to it and is not being tricked. High-risk actions pause and ask a named approver, never the requester. A timeout or a closed page means the action does not run."
+      },
+      {
+        "n": 7,
+        "label": "Reply and show the bill",
+        "detail": "The answer is written in one voice for every path. The run ends with what it cost: calls, time and dollars for each model, so the split between fast and slow is visible."
+      }
+    ],
+    "techDecisions": [
+      {
+        "tech": "Two models, two jobs",
+        "why": "Jev gives a typed answer with a score in a single fast call. Gemini writes and reasons. Splitting them means the checks that run on every request are cheap, and the expensive model only appears when reasoning is needed."
+      },
+      {
+        "tech": "Rules in code, not the prompt",
+        "why": "Thresholds, routing order, who can use which tool and who can approve what live in code and a policy file. A message can't talk its way past them."
+      },
+      {
+        "tech": "Specialized knowledge",
+        "why": "Each kind of problem has its own specialized knowledge, kept apart from the model and the code. Gemini loads one set per request. Changing how a password reset is handled means updating that knowledge, not the Python."
+      },
+      {
+        "tech": "Safety gate that fails closed",
+        "why": "A write tool never runs on a guess. It waits for a named approver, and no answer means no action."
+      },
+      {
+        "tech": "Hosted as a read-only tour",
+        "why": "The public copy holds no keys and answers only reads. It replays recorded runs with a voiced guide, on Cloud Run, so it costs nothing when idle."
+      }
+    ],
+    "traits": [
+      {
+        "label": "Model",
+        "value": "Jev (System 1) · Gemini (System 2)"
+      },
+      {
+        "label": "Framework",
+        "value": "Google ADK Workflow graph"
+      },
+      {
+        "label": "Runtime",
+        "value": "Cloud Run · read-only tour"
+      },
+      {
+        "label": "Human in loop",
+        "value": "Named approver for every write"
+      },
+      {
+        "label": "Pattern",
+        "value": "Guardrail · Route · Knowledge · Gate"
+      }
+    ],
+    "index": {
+      "capabilities": [
+        "text",
+        "ondemand",
+        "acts"
+      ],
+      "model": "Gemini 3.x Family · TypeSafe Jev",
+      "shipped": "2026-12",
+      "evidence": {
+        "text": "Type an IT problem in plain words and read the answer, with every decision it made shown beside it.",
+        "ondemand": "Runs when a person sends a request, and answers right then.",
+        "acts": "Resets passwords and opens tickets, each write checked at a safety gate and approved by a named person first."
+      }
+    },
+    "links": [
+      {
+        "label": "Take the guided tour",
+        "href": "https://switchboard.gauravlahoti.dev/"
+      },
+      {
+        "label": "View code",
+        "href": "https://github.com/gauravlahoti/Switchboard"
+      }
+    ]
   }
 ]

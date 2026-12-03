@@ -437,7 +437,9 @@ async def get_live_agents(agent_name: str | None = None) -> list[dict]:
 
     Returns:
         A list of agent dicts, each: {name, role, status, headline,
-        description, value, stack, liveUrl}. When `agent_name` matched, each
+        description, value, stack, liveUrl, sourceUrl}. `sourceUrl` is the
+        public GitHub repo when one exists; if it is null, say the source link
+        isn't listed rather than claiming the code is private. When `agent_name` matched, each
         also carries {techDecisions}.
     """
     agents = await corpus_live.get_agents()
@@ -464,7 +466,9 @@ async def get_live_agents(agent_name: str | None = None) -> list[dict]:
         live_url = None
         for link in a.get("links", []):
             href = link.get("href", "")
-            if href.startswith("http"):
+            label = (link.get("label") or "").lower()
+            # "View code" points at the repo, not a running demo.
+            if href.startswith("http") and "github.com" not in href and "code" not in label:
                 live_url = href
                 break
         entry = {
@@ -476,6 +480,16 @@ async def get_live_agents(agent_name: str | None = None) -> list[dict]:
             "value": a.get("value"),
             "stack": a.get("stack", []),
             "liveUrl": live_url,
+            # The repo link, when the agent has one. Without this the model
+            # never sees it and guesses the code is private.
+            "sourceUrl": next(
+                (
+                    l.get("href")
+                    for l in a.get("links", [])
+                    if "github.com" in (l.get("href") or "")
+                ),
+                None,
+            ),
         }
         if detailed:
             # Only on a targeted lookup: carrying the rationale for all four
@@ -535,7 +549,9 @@ async def get_build_story(section: str | None = None) -> dict:
 
     Returns:
         Bare: {summary (list of sentences), sections (the names above),
-        sourceUrl (the public repo)}. With a matched `section`: the same, plus
+        sourceUrl (the public repo of THIS SITE only), agentRepos (agents with
+        their own public repos: cite one of these when the visitor asks for
+        a specific agent's code, not sourceUrl)}. With a matched `section`: the same, plus
         that section's list of {label, detail} under its own name.
 
         The full detail is four sections of several items each, which is why
@@ -554,7 +570,22 @@ async def get_build_story(section: str | None = None) -> dict:
         "summary": story.get("summary", []),
         "sections": list(_BUILD_STORY_SECTIONS),
         "sourceUrl": story.get("sourceUrl"),
+        "sourceUrlIsFor": "this portfolio site only",
     }
+    # Some agents (the Agentic Harness, for one) live in their own public
+    # repos. Without these the model hands out the site's repo for a question
+    # about an agent's code. Best effort: a corpus miss just omits the field.
+    try:
+        repos = [
+            {"agent": a.get("name"), "sourceUrl": link["href"]}
+            for a in await corpus_live.get_agents()
+            for link in a.get("links", [])
+            if "github.com" in (link.get("href") or "")
+        ]
+    except Exception:  # noqa: BLE001 - never fail a build question over this
+        repos = []
+    if repos:
+        out["agentRepos"] = repos
     if section:
         key = section.strip().lower()
         # An unrecognised section falls back to the summary form rather than
