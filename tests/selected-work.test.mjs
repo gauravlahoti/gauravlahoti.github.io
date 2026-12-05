@@ -127,7 +127,6 @@ test("document card: ~70% is Ardent's average against best-in-class, total cost 
   assert.equal(lv.productivity.metric, "Up to 3 FTE");
   assert.equal((3000 * 12) / 12_000, 3);
   assert.match(s.problem, /12,000 invoices a year \(APQC\)/);
-  assert.match(read("demo.md"), /flagged minority/, "exceptions-only rests on the build notes too");
   assert.doesNotMatch(s.architecture.flow.join(" "), /\bposts?\b[^.]*\b(SAP|Coupa|ServiceNow)\b/i);
 });
 

@@ -5,8 +5,6 @@ context: fork
 allowed-tools: Bash, AskUserQuestion
 ---
 
-> Forked from `.claude/commands/run-ambient-digest.md`
-
 Run the **Pulse** full ambient digest on demand. This is the `POST
 /api/ambient/run` route (`agents/pulse/app/api.py`): the agent reasons over
 recent visitor stats + agent interactions and sends **one dashboard email**

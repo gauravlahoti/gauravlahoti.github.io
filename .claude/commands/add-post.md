@@ -1,11 +1,11 @@
 ---
-description: Fetch a LinkedIn post's title, get user approval, then add it to the Perspectives section
+description: Fetch a LinkedIn post's title, get user approval, then add it to the Insights section
 argument-hint: "LinkedIn post URL"
 allowed-tools: Read, Write, Edit, Bash(node:*), AskUserQuestion, Skill
 ---
 
 Add a LinkedIn post to `content/posts.json` (the data file that
-drives the Perspectives section + nav flyout). Always show the parsed
+drives the Insights section + nav flyout). Always show the parsed
 title to the user and wait for explicit approval before writing.
 
 User input: $ARGUMENTS — a single LinkedIn post URL.
@@ -72,7 +72,7 @@ Print a brief preview to chat (markdown, not a tool call):
 
 ## Step 4 — Suggest alternative titles (always)
 
-The title becomes the post's headline in Perspectives and the nav flyout,
+The title becomes the post's headline in Insights and the nav flyout,
 so always offer alternatives alongside the post's own first line. Read the
 whole excerpt, then write **three** alternatives:
 
@@ -151,7 +151,7 @@ it up.
 
 After a successful "Add" write (never on Cancel or any error path),
 **always invoke the `/refresh-post-metrics` skill** via the Skill tool so the
-Perspectives engagement chips re-scrape. Do not ask — just run it.
+Insights engagement chips re-scrape. Do not ask — just run it.
 
 ⚠️ **Accuracy caveat — surface this to the user:** the metrics scraper reads
 its post list from the **live** `https://gauravlahoti.dev/content/posts.json`
@@ -166,6 +166,16 @@ to `/publish` first, then it'll be captured on the following refresh.
 If `/refresh-post-metrics` fails (e.g. `gcloud` not authenticated), do **not**
 fail the add — the post is already written. Report the refresh error
 separately and remind the user they can re-run `/refresh-post-metrics` later.
+
+## Step 7c — Offer the rest of the launch
+
+He almost always wants the post on the banner and live in one go. End by
+offering: "Put it on the announcement bar (`/announce`) and ship and
+publish?" On yes, run `/announce` with the same URL, then `/ship-pr` and
+`/publish`, and finish with the root CLAUDE.md status block.
+
+Atlas needs no deploy for a new post. It reads `posts.json` from the live
+site, so it knows the post about a minute after `/publish`.
 
 ## Step 8 — On cancel
 

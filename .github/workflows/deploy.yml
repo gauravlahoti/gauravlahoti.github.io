@@ -50,7 +50,10 @@ jobs:
             --exclude='scripts' \
             --exclude='tests' \
             --exclude='_site' \
+            --exclude='*.md' \
             ./ _site/
+          # Markdown is repo docs (CLAUDE.md files, READMEs), never site
+          # content. No page links to a .md file.
 
       # The resume lives in a folder in the repo (assets/img/resume.pdf) but is
       # published at the short URL /resume.pdf. A missing file fails the deploy.

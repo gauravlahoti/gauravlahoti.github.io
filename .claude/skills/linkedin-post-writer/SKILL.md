@@ -2,7 +2,6 @@
 name: linkedin-post-writer
 description: Draft, refine, or rewrite a LinkedIn post in Gaurav Lahoti's voice (Cloud & AI Architect at Deloitte) — from a topic, a rough draft, or raw notes/project experience. Fact-checks every claim via web search and enforces strict voice, length, and formatting rules before returning the post. Examples - "write a LinkedIn post about how we cut Cloud Run costs 60%", "polish this draft for LinkedIn", "turn these notes into a LinkedIn post", "write something about the new Gemini release".
 argument-hint: "<topic or draft text>"
-context: fork
 allowed-tools: Read, Write, Edit, WebSearch, WebFetch, Bash
 ---
 
@@ -40,7 +39,13 @@ Every new post must be built to do better than the ones before it. Before drafti
 
 ## Step 1 — Gather inputs
 
-If the user has not provided a topic, a clear angle, and the key facts/links to work with, ask once before drafting. Be specific: topic, the core insight or opinion, any numbers or links to verify.
+This skill runs in the main conversation, so the topic is usually already there: the thing just built or shipped in this session, his messages about it, the repo and its live URL. Work from that. Ask once, before drafting, only for what is really missing: the topic, the core idea, numbers or links to verify.
+
+If the post follows an earlier one on the same theme (a series, "as I said last time"), find that post in `content/posts.json` and read it. The new post continues it: same terms, no repeated hook, and one line that links the two.
+
+**Concept over product.** He builds things to show an idea. The post sells the idea (for example, routing each task to a deterministic step, a person, a fast decision model or an LLM, to save cost and time) and uses the build as the evidence. If the draft spends more lines on the product's features than on the idea, rebalance it.
+
+**Tone.** A senior AI architect: polished, precise vocabulary, confident, never hype.
 
 ## Step 2 — Fact-check
 
@@ -119,4 +124,11 @@ Write/update a memory file under `~/.claude/agent-memory/linkedin-post-writer/` 
 
 ## Step 5 — Return
 
-Return only the final post body. No preamble, no meta-commentary, no "here's your post", no character count disclosure, no alternatives unless explicitly asked.
+Return the final post body first, in a block he can copy. No preamble, no "here's your post", no character count, no alternatives unless asked.
+
+Under it, two short extras:
+
+- **Who to tag.** Companies (and only people actually involved) whose products are named in the post, with their LinkedIn page names, e.g. Google Cloud, Anthropic, TypeSafe. Two to four, never a list for reach.
+- **Next steps.** Offer a thumbnail in the style of his recent post images, and a tour video if the post is about something with a tour (`/make-video`). After he posts it: `/add-post <url>` → `/announce` → ship and publish.
+
+He iterates on the draft in the same conversation (the hook, the tone, the balance). Apply each change to the whole post and re-run the Step 3 audit before returning it again.

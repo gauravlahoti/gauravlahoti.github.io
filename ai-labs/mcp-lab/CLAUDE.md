@@ -46,6 +46,8 @@ cache-bust both `content/mcp-lab.json` and the dynamic `import("./mcp-lab.js")` 
   code/JSON, technical labels. `--font-sans` for headings, body, bullets, buttons.
 - **Voice.** Natural and human. No em-dashes in *site copy* (JSON strings); short plain sentences.
   (This doc is internal, so it uses them freely — the rule is for user-facing text.)
+- **Highlights.** Narration strings support `**word**` markdown-bold, rendered as a cyan
+  `.mcp-accent` highlight. Friction labels (where the old way hurts) use the `--mcp-tool` amber.
 - **CSS naming.** Everything is `mcp-` prefixed and grouped by a banner comment per act
   (`/* ─── act 5: handshake ─── */`). Keep new rules in the matching section.
 - **DOM construction.** Build with the `el(tag, attrs, ...kids)` / `s(...)` (SVG) helpers at the

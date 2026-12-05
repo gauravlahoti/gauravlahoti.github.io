@@ -23,7 +23,7 @@ in `content/posts.json` (old posts are fine). Optional `N days` sets the duratio
      from `content/posts.json` by matching `url`.
   3. Exit 4 means LinkedIn blocked the fetch. Ask the user for the post's first line.
   Do NOT add the post to `posts.json` from this skill. That is `/add-post`.
-  Mention it if the post is not in Perspectives yet.
+  Mention it if the post is not in Insights (`posts.json`) yet.
 - **Lab** (by name or id): read `content/ai-concepts.json`, match on `id`, `title`
   or `tagline`. Use its `href` (an internal path like `/ai-labs/mcp-lab/` works as is)
   and its `title`, `tagline`, `description` for the copy. Check `status` is `LIVE`.
@@ -114,5 +114,5 @@ small layout shift comes back.
 
 Say what was written and when it ends. Tell the user to preview it on
 `http://localhost:5173` (hard-refresh, and clear the `ann-dismissed` key in
-localStorage if they dismissed the old one). Offer `/ship` then `/publish` to
+localStorage if they dismissed the old one). Offer `/ship-pr` then `/publish` to
 make it live. Do not run them unless asked.
