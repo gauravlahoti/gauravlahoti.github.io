@@ -112,7 +112,7 @@ Otherwise:
 - Compose commit message:
   - If `$ARGUMENTS` is non-empty, use it as the subject.
   - Else infer from the diff: e.g. "update posts.json" if only data changed,
-    "tweak Perspectives styling" if components.css changed, etc. Aim for
+    "tweak Insights styling" if components.css changed, etc. Aim for
     one concise sentence (≤ 70 chars).
 - Commit:
   ```
@@ -170,7 +170,7 @@ Hint a 30–60s propagation delay if a custom domain is in use (CDN cache).
 
 After every successful deploy, invoke the `/refresh-post-metrics` skill via
 the Skill tool. This scrapes current LinkedIn engagement counts for all posts
-and writes them to D1 so the live Perspectives chips stay fresh.
+and writes them to D1 so the live Insights chips stay fresh.
 
 - Run it unconditionally — engagement counts change independently of whether
   `posts.json` shipped. A CSS-only deploy is still an opportunity to update chips.

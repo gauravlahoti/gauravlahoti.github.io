@@ -6,9 +6,7 @@ context: fork
 allowed-tools: Read, Write, Edit, Bash, WebFetch, AskUserQuestion
 ---
 
-> Forked from `.claude/commands/diagram-agent.md`
-
-Generate an architecture diagram SVG for a given codebase, matching the exact design language used by the Agents Portfolio page at `/agents/`. The output SVG is saved to `agents/diagrams/<agent-id>-v1.svg` and is immediately usable as a `diagramSvg` value in `content/agents.json`.
+Generate an architecture diagram SVG for a given codebase, matching the exact design language used by the Live Agents page at `/live-agents/`. The output SVG is saved to `agent-portfolio/diagrams/<agent-id>-v1.svg` and is immediately usable as a `diagramSvg` value in `content/agents.json`.
 
 User input: `$ARGUMENTS` — a GitHub URL (https://github.com/...) or an absolute local path, optionally followed by a short agent-id slug (e.g. `my-agent`). If agent-id is omitted, derive it from the repo/folder name.
 
@@ -260,7 +258,7 @@ Boundary label: <rect fill="#000000"/> + <image .cloud-run.svg 14×14/> + <text 
 
 ## Step 8 — Save and register
 
-1. Save to `agents/diagrams/<agent-id>-v1.svg`.
+1. Save to `agent-portfolio/diagrams/<agent-id>-v1.svg`.
 2. Print the JSON snippet the user needs to add to `content/agents.json`:
 
 ```json
@@ -274,7 +272,7 @@ Boundary label: <rect fill="#000000"/> + <image .cloud-run.svg 14×14/> + <text 
   "description": "<2-3 sentence description>",
   "value": "<1-2 sentence value prop>",
   "stack": ["<tech1>", "<tech2>", "..."],
-  "diagramSvg": "agents/diagrams/<agent-id>-v1.svg",
+  "diagramSvg": "agent-portfolio/diagrams/<agent-id>-v1.svg",
   "diagramAlt": "<brief alt text>",
   "steps": [
     { "n": 1, "label": "<Step label>", "detail": "<1-2 sentences>" },

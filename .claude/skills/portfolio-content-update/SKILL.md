@@ -37,8 +37,23 @@ checklist for doing that cleanly.
 
 ### Adding a project
 
-Use `/add-project <slug>` — it appends a node + edges to
-`graph.json` and prompts for the missing fields.
+`graph.json` is not drawn as a graph any more. It feeds Atlas, the chat
+widget and WebMCP, so a project node is how Atlas learns about the work.
+(This replaces the old `/add-project` command.)
+
+1. Slug: lowercase kebab-case, max 40 chars. If a node with that `id`
+   exists, ask whether to update it instead.
+2. Ask once for: display name, year, one-line description, the company
+   node it belongs to, and the stack (skills that already exist as nodes).
+3. Append `{ id, type: "project", label, year, description }` to
+   `nodes`, then edges project → company and project → each skill. A
+   skill that isn't a node yet gets added first as `type: "skill"`.
+4. Report `graph.json: +1 node, +<n> edges`. Don't commit.
+
+A project that should also show as a case study goes in
+`content/selected-work.json` (spec 100), and a live agent goes in
+`content/agents.json` (see "Adding an agent or lab that lives in
+another repo" in `ai-labs/CLAUDE.md`).
 
 ### Adding a new role at a new company
 
@@ -51,8 +66,10 @@ Use `/add-project <slug>` — it appends a node + edges to
 ### Replacing the resume
 
 1. Drop the new PDF at `assets/img/resume.pdf` (same path).
-2. The terminal `resume` command and the bento download button
-   both already point here — no code change needed.
+2. The deploy workflow publishes it at `/resume.pdf`, which every
+   Resume link points to. No code change needed.
+3. Keep the role names and dates the same as on LinkedIn. Before
+   shipping, show Gaurav what changed on the resume.
 
 ### Replacing the OG image
 
@@ -68,9 +85,12 @@ After any update:
 
 - [ ] All edited JSON files parse (`python3 -m json.tool`).
 - [ ] Local server (`python3 -m http.server 5173`) shows the
-      change.
+      change. Give Gaurav the exact URL, on desktop and a phone width.
 - [ ] No console errors.
 - [ ] Lighthouse Performance still ≥ 90.
+- [ ] Copy follows "Claims and positioning" in the root `CLAUDE.md`.
+- [ ] Atlas picks up content changes from the live site about a minute
+      after `/publish`. No Atlas redeploy is needed.
 
 ## What NOT to do
 

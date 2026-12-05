@@ -33,3 +33,10 @@ _site/
 # Untracked deliberately — security-cost-auditor/ holds an endpoint-to-auth map
 # and an audit findings list, and this repo is public.
 .claude/agent-memory/
+
+# job-fit skill: personal job-search data (pay floor, form answers). Repo is public; keep it local.
+.claude/skills/job-fit/
+
+# Client material (demo briefings, client specs). Repo is public and the root is
+# served by Pages; keep these on this machine only.
+.private/

@@ -1,11 +1,9 @@
 ---
 name: refresh-post-metrics
-description: Trigger Pulse ad-hoc to scrape LinkedIn post engagement → D1 (updates the live site's Perspectives chips). No email. Examples - "refresh post metrics", "update engagement counts", "sync LinkedIn stats".
+description: Trigger Pulse ad-hoc to scrape LinkedIn post engagement → D1 (updates the live site's Insights engagement chips). No email. Examples - "refresh post metrics", "update engagement counts", "sync LinkedIn stats".
 context: fork
 allowed-tools: Bash
 ---
-
-> Forked from `.claude/commands/refresh-post-metrics.md`
 
 Run the **Pulse** ambient-metrics job on demand. This scrapes current
 LinkedIn engagement counts (hearts / comments / shares) for every post in
@@ -77,7 +75,7 @@ scrape just wrote, not stale data.
 
   Job:   portfolio-ambient-metrics (us-central1)
   Status: <200 / error>
-  Live:  https://gauravlahoti.dev/  (Perspectives chips; hard-refresh)
+  Live:  https://gauravlahoti.dev/  (Insights engagement chips; hard-refresh)
 ```
 
 The site fetches `post-metrics` live — no rebuild or `/publish` needed; a

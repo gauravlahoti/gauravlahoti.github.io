@@ -73,6 +73,43 @@ edit plus the lab's own directory:
    locally rather than bloating this file or the root one).
 6. Update the root `CLAUDE.md`'s architecture table with the new lab's row.
 
+## Adding an agent or lab that lives in another repo
+
+"Same treatment as the Agentic Harness" means all of this. Switchboard (PR #242) is the worked
+example; `git show b2b8cd3 --stat` lists every file it touched.
+
+**The service (in its own repo)**
+1. Public tour mode: read-only and keyless, so visitors can watch or play the tour but can't type
+   into the agent.
+2. Cloud Run with `--min-instances 0`, a low `--max-instances` and `--cpu-throttling`. Always-on CPU
+   on the harness tour cost about ₹40 a day before it was caught. Map a `<name>.gauravlahoti.dev`
+   domain, then run `/cost-optimizer`.
+3. The `gauravlahoti.dev` brand mark on the tour page, like the harness.
+
+**This repo**
+4. `content/agents.json`: the agent card, with a `links` entry to its public GitHub repo (Atlas
+   cites that repo, not this site's, when asked for the agent's code) and `diagramSvg` pointing at
+   `agent-portfolio/diagrams/<id>-v1.svg` (make it with `/diagram-agent`; keep labels plain, e.g.
+   "specialized knowledge").
+5. `content/ai-concepts.json`: the lab card, `internal: false`, next `num`.
+6. `ai-labs/<slug>/index.html`: redirect stub (copy `ai-labs/switchboard/`) plus a short
+   `CLAUDE.md` saying where the code lives and how it deploys.
+7. Cache-bust: `agents.json?v=` in `assets/js/agents-page.js`, `ASSET_VERSION` in `main.js`, the
+   `?v=` values in `index.html` and `live-agents/index.html`.
+8. `llms.txt`, `content/README.md`, the root `CLAUDE.md` AI Labs row and `.claude/docs/agents.md`.
+   The sitemap leaves redirect stubs out on purpose; only add the stub to the comment at the top
+   of `scripts/gen-sitemap.mjs`.
+
+**Atlas (needs a deploy, because these are code)**
+9. Add a `go_to` target for it in `agents/atlas/app/tools.py` and `agents/atlas/app/live_brain.py`,
+   then run the unit tests, `make corpus`, and deploy.
+10. On the live site, ask Atlas about the new agent and where its code is. It should answer with
+    the card's facts and the agent's own repo.
+
+**Launch**
+11. Thumbnail and tour video (`/make-video`), LinkedIn post (`/linkedin-post-writer`), then
+    `/add-post` → `/announce` → ship and publish.
+
 ## Verify
 
 ```bash
