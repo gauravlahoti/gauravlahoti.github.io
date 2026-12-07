@@ -70,6 +70,7 @@ from app.app_utils.transcribe import normalize_mime, transcribe_audio
 from app.app_utils.transcribe import warm as warm_transcribe
 from app.guardrails import (
     _INJECTION_RE,
+    canonical_instagram,
     GUARDRAIL_BLOCK_CODE,
     INJECTION_REPLY_PREFIX,
     REPLY_MODES,
@@ -194,6 +195,7 @@ _MAX_BADGES = 16  # profile.json currently holds 14; leaves headroom without bei
 _ALLOWED_CITE_HOSTS = {
     "linkedin.com", "www.linkedin.com",
     "github.com", "topmate.io",
+    "instagram.com", "www.instagram.com",      # AI Agents Decoded, his short-video page
     "gauravlahoti.dev", "www.gauravlahoti.dev",
     "gauravlahoti.github.io",                  # legacy host, kept during cutover
     "credly.com", "www.credly.com",            # certification badge verification
@@ -241,6 +243,8 @@ def _parse_meta(raw: str) -> tuple[list[dict], list[str], str | None, list[str]]
             host = (url.split("//", 1)[-1].split("/", 1)[0]).lower() if "//" in url else ""
             if not any(host == h or host.endswith("." + h) for h in _ALLOWED_CITE_HOSTS):
                 continue  # server is canonical — drop off-allowlist entries
+            if host.endswith("instagram.com"):
+                url = canonical_instagram(url)
             citations.append({"id": cid, "url": url[:500], "label": strip_dashes(str(label))[:80]})
         # suggestions: 2–3 non-empty strings ≤ 80 chars; drop off-scope
         # (generic tech-definition) suggestions Atlas would only decline.
