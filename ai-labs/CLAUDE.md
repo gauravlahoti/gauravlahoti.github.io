@@ -107,7 +107,7 @@ example; `git show b2b8cd3 --stat` lists every file it touched.
     the card's facts and the agent's own repo.
 
 **Launch**
-11. Thumbnail and tour video (`/make-video`), LinkedIn post (`/linkedin-post-writer`), then
+11. Thumbnail and tour video (`/makevideo-long`, then a vertical cut with `/makevideo-short`), LinkedIn post (`/linkedin-post-writer`), then
     `/add-post` → `/announce` → ship and publish.
 
 ## Verify

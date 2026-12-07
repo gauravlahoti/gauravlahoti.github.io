@@ -51,7 +51,8 @@ The glob is required (`node --test tests/` tries to load the directory as a modu
 | `/add-post <linkedin-url>` | Fetch post title, confirm, prepend to `posts.json`, build its insight page |
 | `/announce <post or lab>` | Put a post or lab on the top announcement bar |
 | `/linkedin-post-writer` | Draft or polish a LinkedIn post in Gaurav's voice |
-| `/make-video` | Narrated, captioned tour video + thumbnail for a lab or agent |
+| `/makevideo-long` | 16:9 narrated, captioned tour video + thumbnail (YouTube, LinkedIn), with YouTube chapters |
+| `/makevideo-short` | 9:16 short for Reels and Shorts: voice, word-by-word captions, 1080×1920 cover |
 | `/diagram-agent` | Architecture SVG for an agent, in the Live Agents card style |
 | `/portfolio-content-update` | Bio, roles, resume PDF, links, projects (`graph.json`) |
 | `/refresh-post-metrics` | Trigger Pulse to scrape LinkedIn engagement → D1 (Insights chips; no email) |

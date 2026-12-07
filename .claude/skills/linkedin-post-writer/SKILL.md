@@ -129,6 +129,6 @@ Return the final post body first, in a block he can copy. No preamble, no "here'
 Under it, two short extras:
 
 - **Who to tag.** Companies (and only people actually involved) whose products are named in the post, with their LinkedIn page names, e.g. Google Cloud, Anthropic, TypeSafe. Two to four, never a list for reach.
-- **Next steps.** Offer a thumbnail in the style of his recent post images, and a tour video if the post is about something with a tour (`/make-video`). After he posts it: `/add-post <url>` → `/announce` → ship and publish.
+- **Next steps.** Offer a thumbnail in the style of his recent post images, and a tour video if the post is about something with a tour (`/makevideo-long`, plus a vertical Reels/Shorts cut with `/makevideo-short`). After he posts it: `/add-post <url>` → `/announce` → ship and publish.
 
 He iterates on the draft in the same conversation (the hook, the tone, the balance). Apply each change to the whole post and re-run the Step 3 audit before returning it again.
