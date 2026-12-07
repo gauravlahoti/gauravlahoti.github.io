@@ -82,6 +82,9 @@
     --brand-github:        #FFFFFF;
     --brand-github-soft:   rgba(255, 255, 255, 0.10);
     --brand-github-glow:   rgba(255, 255, 255, 0.40);
+    --brand-instagram:      #E4405F;
+    --brand-instagram-soft: rgba(228, 64, 95, 0.16);
+    --brand-instagram-glow: rgba(228, 64, 95, 0.55);
 
     /* capabilities — per-axis accent tokens (mint stays the lead) */
     --axis-ai:         var(--accent);

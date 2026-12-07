@@ -181,6 +181,11 @@ body.is-scrolling .nav-inner {
     --channel-soft:  var(--brand-github-soft);
     --channel-glow:  var(--brand-github-glow);
 }
+.nav-channel[aria-label^="Instagram"] {
+    --channel-color: var(--brand-instagram);
+    --channel-soft:  var(--brand-instagram-soft);
+    --channel-glow:  var(--brand-instagram-glow);
+}
 .nav-channel svg {
     transition:
         transform var(--dur-fast) var(--ease-out),
