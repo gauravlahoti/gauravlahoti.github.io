@@ -438,7 +438,8 @@ main { padding-top: 0; }
 
 /* Portrait — emerges from the void on the right side of the hero. The
    left edge fades to transparent so it doesn't compete with the
-   centered text stack. Hidden on viewports too narrow to fit it. */
+   centered text stack. The fade ends before the face (about 60% across),
+   so the face renders at full strength. Hidden on viewports too narrow to fit it. */
 .hero-portrait {
     position: absolute;
     right: 0;
@@ -452,18 +453,18 @@ main { padding-top: 0; }
     -webkit-mask-image: linear-gradient(
         to right,
         transparent 0%,
-        rgba(0, 0, 0, 0.35) 35%,
-        rgba(0, 0, 0, 0.85) 65%,
-        black 88%,
-        rgba(0, 0, 0, 0.9) 100%
+        rgba(0, 0, 0, 0.4) 22%,
+        rgba(0, 0, 0, 0.9) 42%,
+        black 55%,
+        black 100%
     );
             mask-image: linear-gradient(
         to right,
         transparent 0%,
-        rgba(0, 0, 0, 0.35) 35%,
-        rgba(0, 0, 0, 0.85) 65%,
-        black 88%,
-        rgba(0, 0, 0, 0.9) 100%
+        rgba(0, 0, 0, 0.4) 22%,
+        rgba(0, 0, 0, 0.9) 42%,
+        black 55%,
+        black 100%
     );
 }
 /* <picture> is a transparent wrapper — keep the <img>'s containing block as
@@ -478,7 +479,7 @@ main { padding-top: 0; }
     /* Desktop crop is 4:5 with the face right of centre; keep it in view if
        the box is narrower than the image. */
     object-position: 65% 15%;
-    filter: contrast(1.04) saturate(0.85) brightness(0.95);
+    filter: contrast(1.03) saturate(0.92);
 }
 /* Subtle cyan rim glow that hugs the portrait's right edge */
 .hero-portrait::after {
