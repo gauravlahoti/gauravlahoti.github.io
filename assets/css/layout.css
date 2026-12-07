@@ -475,7 +475,9 @@ main { padding-top: 0; }
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 30% 25%;
+    /* Desktop crop is 4:5 with the face right of centre; keep it in view if
+       the box is narrower than the image. */
+    object-position: 65% 15%;
     filter: contrast(1.04) saturate(0.85) brightness(0.95);
 }
 /* Subtle cyan rim glow that hugs the portrait's right edge */
