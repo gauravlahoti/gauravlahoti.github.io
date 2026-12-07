@@ -61,6 +61,13 @@ def _get_stats_client() -> httpx.AsyncClient:
     return _stats_client
 
 
+# Gaurav's Instagram page (spec 113 follow-up, 2026-12-08). profile.json holds
+# only the URL, so the model needs one line on what it is to route to it.
+INSTAGRAM_ABOUT = ("AI Agents Decoded: Gaurav's Instagram page of short videos that explain AI "
+                   "agents through his own labs and agents. The handle is @agentsdecoded (no 'ai' "
+                   "prefix); link it only as links.instagram, exactly as given.")
+
+
 async def get_profile() -> dict:
     """Return Gaurav Lahoti's identity, headline, bio, capability groups, and public links.
 
@@ -71,7 +78,8 @@ async def get_profile() -> dict:
     Returns:
         A dict with keys: name, title, company, location, tagline, bio (list of
         sentences), careerStart (YYYY-MM), links (email, linkedin, github,
-        topmate, resume), capabilities (aiNative, cloud, business —
+        instagram, topmate), instagramAbout (what the Instagram page is),
+        capabilities (aiNative, cloud, business —
         each a list of capability groups with key/label/context/items),
         availability (status, consulting, advisory, route — the ONLY source
         of truth on whether Gaurav takes outside work; may be empty if unset).
@@ -89,8 +97,10 @@ async def get_profile() -> dict:
             "email": profile.get("links", {}).get("email"),
             "linkedin": profile.get("links", {}).get("linkedin"),
             "github": profile.get("links", {}).get("github"),
+            "instagram": profile.get("links", {}).get("instagram"),
             "topmate": profile.get("links", {}).get("topmate"),
         },
+        "instagramAbout": INSTAGRAM_ABOUT if profile.get("links", {}).get("instagram") else None,
         "capabilities": profile.get("capabilities", {}),
         "availability": profile.get("availability", {}),
     }

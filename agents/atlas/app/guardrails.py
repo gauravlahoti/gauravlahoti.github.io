@@ -77,6 +77,7 @@ _ALLOWED_HOSTS = (
     "gauravlahoti.dev",
     "gauravlahoti.github.io",  # legacy host, kept during cutover
     "topmate.io",
+    "instagram.com",       # AI Agents Decoded, his short-video page
     "credly.com",          # certification badge verification
     "cp.certmetrics.com",  # AWS cert verify links
     "learn.microsoft.com", # Microsoft/Azure cert verify
@@ -221,6 +222,22 @@ def before_model_callback(
     return None
 
 
+# Gaurav's one Instagram page. The model has rewritten the handle from the page
+# name ("AI Agents Decoded" -> /aiagentsdecoded/, a page that isn't his), so any
+# other instagram.com link is corrected to this one, in replies and citations.
+INSTAGRAM_URL = "https://www.instagram.com/agentsdecoded/"
+_INSTAGRAM_URL_RE = re.compile(r"https?://(?:www\.)?instagram\.com(/[^\s<>()\[\]\"',}]*)?", re.IGNORECASE)
+
+
+def canonical_instagram(url: str) -> str:
+    """Any instagram.com URL other than his page -> his page."""
+    m = _INSTAGRAM_URL_RE.fullmatch(url)
+    if not m:
+        return url
+    path = (m.group(1) or "").lower()
+    return url if path == "/agentsdecoded" or path.startswith("/agentsdecoded/") else INSTAGRAM_URL
+
+
 def _strip_disallowed_urls(text: str) -> str:
     # First: gate paths on the portfolio domain before the general filter would
     # wave them through (the host IS allowed, the path may be fictional).
@@ -243,6 +260,11 @@ def _strip_disallowed_urls(text: str) -> str:
         return _RESUME_HINT if _RESUME_PATH_RE.search(path) else "(link removed)"
 
     text = _PORTFOLIO_URL_RE.sub(_replace_portfolio, text)
+
+    # Instagram: only his page. Same streaming caveat: a URL flush against
+    # the end of the chunk may still be growing, so leave it for next time.
+    text = _INSTAGRAM_URL_RE.sub(
+        lambda m: m.group(0) if m.end() == len(text) else canonical_instagram(m.group(0)), text)
 
     def _replace(match: re.Match[str]) -> str:
         url = match.group(0)
