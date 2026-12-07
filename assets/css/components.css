@@ -3411,16 +3411,18 @@ body[data-site-stage-open="true"] { overflow: hidden; }
     .hero-quick-icon:active,
     .hero-quick-icon:focus-visible { color: var(--q); border-color: var(--q); background: var(--q-soft); outline: none; }
 
-    /* One pass, left to right, about a second after load: each icon lifts and
-       glows in its brand colour, then settles. It never repeats. */
-    .hero-quick-icon { animation: hero-quick-wave 700ms var(--ease-out) 1 both; animation-delay: 1000ms; }
-    .hero-quick li:nth-child(2) .hero-quick-icon { animation-delay: 1150ms; }
-    .hero-quick li:nth-child(3) .hero-quick-icon { animation-delay: 1300ms; }
-    .hero-quick li:nth-child(4) .hero-quick-icon { animation-delay: 1450ms; }
+    /* One pass, left to right, a little after load: each icon lifts and
+       glows in its brand colour, holds long enough to register, then settles.
+       Slowed from 700ms / 150ms apart, which was over before the eye caught
+       it on a phone. Whole wave is about 4s. It never repeats. */
+    .hero-quick-icon { animation: hero-quick-wave 1600ms ease-in-out 1 both; animation-delay: 1200ms; }
+    .hero-quick li:nth-child(2) .hero-quick-icon { animation-delay: 1650ms; }
+    .hero-quick li:nth-child(3) .hero-quick-icon { animation-delay: 2100ms; }
+    .hero-quick li:nth-child(4) .hero-quick-icon { animation-delay: 2550ms; }
 }
 @keyframes hero-quick-wave {
     0%, 100% { transform: none; color: var(--ink); border-color: var(--border-strong); background: var(--bg-card); box-shadow: none; }
-    40% { transform: translateY(-3px); color: var(--q); border-color: var(--q); background: var(--q-soft); box-shadow: 0 0 18px var(--q-glow); }
+    30%, 60% { transform: translateY(-3px); color: var(--q); border-color: var(--q); background: var(--q-soft); box-shadow: 0 0 18px var(--q-glow); }
 }
 @media (prefers-reduced-motion: reduce) {
     .hero-quick-icon { animation: none; }
