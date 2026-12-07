@@ -28,6 +28,7 @@ roughly 360 kbps.
 from __future__ import annotations
 
 import logging
+import os
 import re
 import struct
 import threading
@@ -48,6 +49,12 @@ VOICE_NAME = "Puck"
 # Live Avatar is served from regional endpoints (US/EU), not the "global"
 # location the chat agent uses.
 AVATAR_LOCATION = "us-central1"
+# Spec 113: the avatar's Live sessions run on the free-trial project, which
+# accepts Live API sessions (the trial blocks generateContent, so chat, speech
+# and transcription stay on ATLAS_VERTEX_PROJECT). If the trial stops serving
+# Live, a turn fails before speaking and the reply falls back to text; set
+# ATLAS_AVATAR_PROJECT to move the avatar without a code change.
+AVATAR_VERTEX_PROJECT = os.environ.get("ATLAS_AVATAR_PROJECT", "agents-prototype-deploy")
 VIDEO_BITRATE_BPS = 600_000
 AUDIO_BITRATE_BPS = 48_000
 
@@ -323,7 +330,7 @@ _client: genai.Client | None = None
 def _get_client() -> genai.Client:
     global _client
     if _client is None:
-        _client = genai.Client(vertexai=True, project=ATLAS_VERTEX_PROJECT, location=AVATAR_LOCATION)
+        _client = genai.Client(vertexai=True, project=AVATAR_VERTEX_PROJECT, location=AVATAR_LOCATION)
     return _client
 
 

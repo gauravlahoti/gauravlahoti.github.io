@@ -58,13 +58,18 @@ share of it, so raising it doesn't change the site-wide ceiling.
 from __future__ import annotations
 
 import hashlib
+import os
 import threading
 import time
 from collections import defaultdict, deque
 from datetime import UTC, datetime
 
 BUCKETS: dict[str, dict[str, int]] = {
-    "chat":  {"session": 10, "ip": 10, "window_s": 24 * 60 * 60},
+    # "site": every visitor together, per UTC day (spec 113, ₹1,000/month
+    # budget). ~₹1 of model spend per question; last 30 days averaged 15-20
+    # questions a day. Per instance, so best-effort like the other layers.
+    "chat":  {"session": 10, "ip": 10, "window_s": 24 * 60 * 60,
+              "site": int(os.environ.get("ATLAS_DAILY_CHAT_TURNS", "30"))},
     "voice": {"session": 12, "ip": 12, "window_s": 24 * 60 * 60},
     "speak": {"session": 60, "ip": 60, "window_s": 24 * 60 * 60},
     "avatar": {"session": 8, "ip": 8, "window_s": 24 * 60 * 60},
@@ -83,6 +88,8 @@ class RateLimiter:
         self._lock = threading.Lock()
         self._sessions: dict[str, deque[float]] = defaultdict(deque)
         self._ips: dict[str, deque[float]] = defaultdict(deque)
+        # bucket -> (UTC date, count) for the optional site-wide daily layer.
+        self._site: dict[str, tuple[str, int]] = {}
 
     @staticmethod
     def hash_ip(ip: str) -> str:
@@ -118,6 +125,16 @@ class RateLimiter:
             self._evict(ip_q, ts - window_s)
             if len(ip_q) >= limits["ip"]:
                 return False, "ip"
+
+            site_cap = limits.get("site")
+            if site_cap is not None:
+                day = datetime.fromtimestamp(ts, UTC).strftime("%Y-%m-%d")
+                seen_day, count = self._site.get(bucket, (day, 0))
+                if seen_day != day:
+                    count = 0
+                if count >= site_cap:
+                    return False, "site"
+                self._site[bucket] = (day, count + 1)
 
             session_q.append(ts)
             ip_q.append(ts)

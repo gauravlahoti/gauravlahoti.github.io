@@ -522,7 +522,7 @@
       "Cloud Run",
       "Plain JS"
     ],
-    "diagramSvg": "agent-portfolio/diagrams/switchboard-v1.svg?v=7",
+    "diagramSvg": "agent-portfolio/diagrams/switchboard-v1.svg?v=8",
     "diagramAlt": "Switchboard as a graph. A request enters intake, which resolves who is asking. Input guardrails, a Jev System 1 check, either decline the request with no model call, hold it for a specialist, or let it proceed. Understand request, a second Jev check, routes it to a quick reply, a specialist, or the Resolution agent, a Gemini System 2 loop with specialized knowledge and tools. Any write tool passes the safety gate first, which pauses for a named human approver.",
     "steps": [
       {

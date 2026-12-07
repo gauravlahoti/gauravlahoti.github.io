@@ -35,12 +35,12 @@ smoke: ## One-shot smoke test against the local agent.
 #
 # The GRADING judge is a DIFFERENT path. eval_config.yaml's two
 # custom_function metrics (atlas_response_quality, atlas_tool_use_quality)
-# call google.genai with Client(vertexai=True, project="adk-deploy-trail"), i.e.
-# Vertex AI on the adk-deploy-trail project via ADC — NOT the AI Studio key. The
+# call google.genai with Client(vertexai=True, project="gcp-experiments-490306"), i.e.
+# Vertex AI on the gcp-experiments-490306 project via ADC — NOT the AI Studio key. The
 # free tier caps each model at 20 generate_content/day and 16 cases x 2
 # metrics = 32 calls/run exceeds that; agents-cli 1.2.1's managed Vertex eval
 # service was also tried and found broken (see the comment atop
-# eval_config.yaml). adk-deploy-trail runs on its own free-tier credit, so grading
+# eval_config.yaml). gcp-experiments-490306 runs on its own free-tier credit, so grading
 # is not billed today, but it IS Vertex, not "no Vertex". Low volume (~32
 # calls/run).
 # ATLAS_DEV_ROUTES=1 on both eval recipes: agents-cli eval boots app.fast_api_app
@@ -48,9 +48,9 @@ smoke: ## One-shot smoke test against the local agent.
 # 404s (spec 85). Only the local eval server gets it.
 _FREE_KEY = KEY="$${GEMINI_API_KEY:-$$(gcloud secrets versions access latest --secret=gemini-api-key --project gcp-experiments-490306 2>/dev/null)}"; \
 	test -n "$$KEY" || { echo "ERROR: no free-tier key — set GEMINI_API_KEY or grant access to secret 'gemini-api-key'"; exit 1; }; \
-	echo ">> Agent on AI Studio free tier; judge on adk-deploy-trail Vertex (~32 calls/run)";
+	echo ">> Agent on gcp-experiments-490306 Vertex (paid, FallbackGemini forces it); judge on AI Studio free tier (~32 calls/run)";
 
-eval: ## Run the FULL 16-case eval gate. Agent on AI Studio free tier; judge on adk-deploy-trail Vertex. Use before deploy.
+eval: ## Run the FULL 16-case eval gate. Agent on gcp-experiments-490306 Vertex (paid, FallbackGemini forces it); judge on AI Studio free tier. Use before deploy.
 	@mkdir -p artifacts/eval_datasets
 	@uv run python tests/eval/prepare_evalset.py tests/eval/evalsets/portfolio.evalset.json artifacts/eval_datasets/portfolio.generated.evalset.json
 	@$(_FREE_KEY) \
@@ -86,9 +86,15 @@ audit: ## Send a fixture log entry to AGENT_LOG_URL (local smoke test for audit 
 # --remove-env-vars keeps ADK's dev routes closed even if someone once set
 # ATLAS_DEV_ROUTES on the service by hand (--update-env-vars would otherwise
 # preserve it). See app/route_allowlist.py (spec 85).
+# Hosting lives on the free-trial project (spec 113); model calls still go to
+# gcp-experiments-490306 (ATLAS_VERTEX_PROJECT), billed per token.
+HOST_PROJECT ?= agents-prototype-deploy
+ATLAS_URL ?= https://atlas-759590629307.us-central1.run.app
+
 deploy: ## Deploy Atlas (chat widget) to Cloud Run (service: atlas, us-central1).
 	gcloud beta run deploy atlas \
-		--project gcp-experiments-490306 \
+		--project $(HOST_PROJECT) \
+		--service-account atlas-runtime@$(HOST_PROJECT).iam.gserviceaccount.com \
 		--region us-central1 \
 		--source . \
 		--remove-env-vars ATLAS_DEV_ROUTES \
@@ -102,7 +108,7 @@ deploy: ## Deploy Atlas (chat widget) to Cloud Run (service: atlas, us-central1)
 		--max-instances 5 \
 		--session-affinity \
 		--timeout 900 \
-		--update-env-vars "^;^AGENT_VERSION=0.1.0;APP_URL=https://atlas-lw4bt7nrba-uc.a.run.app;ALLOW_ORIGINS=https://gauravlahoti.dev,https://gauravlahoti.github.io,http://localhost:5173;AGENT_LOG_URL=https://gaurav-portfolio-resume-gate.gaurav-lahoti25.workers.dev/api/agent-log;AGENT_STATS_URL=https://gaurav-portfolio-resume-gate.gaurav-lahoti25.workers.dev/api/agent-stats;RESEND_FROM_ADDRESS=resume@gauravlahoti.dev;RESUME_PDF_URL=https://gauravlahoti.dev/assets/img/resume.pdf;RESEND_MCP_URL=https://resend-mcp-server-593919045544.us-central1.run.app/mcp;NOTE_FROM_ADDRESS=agent@gauravlahoti.dev" \
+		--update-env-vars "^;^AGENT_VERSION=0.1.0;APP_URL=$(ATLAS_URL);ALLOW_ORIGINS=https://gauravlahoti.dev,https://gauravlahoti.github.io,http://localhost:5173;AGENT_LOG_URL=https://gaurav-portfolio-resume-gate.gaurav-lahoti25.workers.dev/api/agent-log;AGENT_STATS_URL=https://gaurav-portfolio-resume-gate.gaurav-lahoti25.workers.dev/api/agent-stats;RESEND_FROM_ADDRESS=resume@gauravlahoti.dev;RESUME_PDF_URL=https://gauravlahoti.dev/assets/img/resume.pdf;RESEND_MCP_URL=https://resend-mcp-server-593919045544.us-central1.run.app/mcp;NOTE_FROM_ADDRESS=agent@gauravlahoti.dev;ATLAS_THINKING_LEVEL=LOW;ATLAS_LIVE_BRAIN=1;ATLAS_LIVE_CONVO=1;LIMITER_RESET_AT=1790784170" \
 		--update-secrets GEMINI_API_KEY=gemini-api-key:latest,AGENT_LOG_TOKEN=agent-log-token:latest,GAURAV_CONTACT_EMAIL=gaurav-contact-email:latest,MCP_CALLER_TOKEN=resend-mcp-caller-token:latest \
 		--labels created-by=adk
 

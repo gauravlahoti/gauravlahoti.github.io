@@ -1,7 +1,7 @@
 # ruff: noqa
 """Model cascade for the Pulse ambient agent.
 
-Pulse runs on Vertex AI / `adk-deploy-trail` (see `app/agent.py`), so this
+Pulse runs on Vertex AI / `gcp-experiments-490306` (see `app/agent.py`), so this
 cascade is model-availability redundancy rather than a free-tier safety net:
 when the primary returns `429 RESOURCE_EXHAUSTED` or `503 UNAVAILABLE`, we
 transparently retry the same request against the next model in the chain

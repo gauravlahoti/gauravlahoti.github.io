@@ -1,5 +1,20 @@
 [
   {
+    "url": "https://www.linkedin.com/posts/glahoti_agenticai-aiarchitecture-aiagents-ugcPost-7534230945210609664-z1M-/",
+    "firstLine": "Half my agent's model calls never touched an LLM, and cost 20x less",
+    "excerpt": "Most of what your AI agent \"thinks\" about doesn't need thinking.\n\nI built Switchboard, an IT help desk agent and put a walkthrough of it live on my site. On a recorded run, half its model calls never touched an LLM. They cost 20x less. A hostile prompt was blocked in 337 ms without a single LLM call.",
+    "date": "2026-12-03",
+    "tags": [
+      "agenticai",
+      "aiarchitecture",
+      "aiagents",
+      "claudecode",
+      "jev",
+      "gemini"
+    ],
+    "slug": "half-my-agents-model-calls-never-touched-an-llm-and-cost-20x"
+  },
+  {
     "url": "https://www.linkedin.com/feed/update/urn:li:activity:7530635247575531520/",
     "firstLine": "Your agent’s small decisions don’t need an LLM",
     "excerpt": "A new class of model is emerging in the AI ecosystem and it doesn’t generate text.\n𝗦𝘆𝘀𝘁𝗲𝗺 𝗢𝗻𝗲 𝗠𝗼𝗱𝗲𝗹𝘀\n\nLLMs are System Two: slow, deliberate, great at working through a problem. System One models are built for the blink. Give them context and typed questions and they return answers your code can use directly, each with a probability and a confidence score. Nothing to parse.\n\nI’ve been reviewing two of them. 𝗝𝗲𝘃 is the flagship System One model from TypeSafe AI. Google launched 𝗚𝗲𝗺𝗶𝗻𝗶 𝗗𝗲𝗰𝗶𝘀𝗶𝗼𝗻 𝟭 on November 11. It takes up to 1,000 questions per request, with 150 to 250 ms end-to-end latency. OpenAI is already in this space too. This is a category now, not a one-off.\n\nOne nuance: these models can’t return malformed output, but they can still be wrong. That’s why the confidence score matters. High confidence, act. Low confidence, escalate.\n\nWhere they fit outside chat:\n→ Checking whether an invoice can be paid (escalating edge cases to a human)\n→ Moderating live chat in real time\n→ Catching fabricated citations in LLM answers\n\nFor agents, the immediate value is in the small decisions made before acting:\n→ Input guardrails: catch prompt injection before the LLM sees it\n→ Model routing: is this query worth a cheap model or a frontier one?\n→ Tool selection: identify which tools will actually help\n→ Skill selection: pick the single relevant capability, or none\n\nEach one becomes a typed question answered in milliseconds and the LLM is called only when there is real reasoning to do.\nI’m building an agent this way and will share the architecture and my findings in my next post.\n\n𝗠𝘆 𝘁𝗮𝗸𝗲: Use System One models for fast, cheap decisions and reserve LLMs like Claude or Gemini for deep reasoning. The strongest agent stacks will use both.\n\n🎬 90-second visual breakdown of the System One Model architecture below.\n\n#AgenticAI #AIEngineering #LLMs #Gemini #Jev #SystemArchitecture",

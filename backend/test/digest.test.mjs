@@ -61,3 +61,30 @@ test("noteContext: a session id that isn't one is refused before any query", asy
     assert.equal(await noteContext(run, ""), null);
     assert.equal(seen.length, 0);
 });
+
+// Spec 113: contact-link clicks.
+import { linkClicks, widgetEventFields } from "../src/digest.js";
+
+test("link clicks accept only known links and places", () => {
+    const ok = (source) => widgetEventFields({ sessionId: "abcdefgh12", event: "link", source });
+    assert.ok(ok("linkedin.hero"));
+    assert.ok(ok("resume.nav"));
+    assert.ok(ok("topmate.page"));
+    assert.equal(ok("twitter.hero"), null);
+    assert.equal(ok("linkedin.sidebar"), null);
+    assert.equal(ok("linkedin"), null);
+});
+
+test("linkClicks totals by link and place, with the previous period", async () => {
+    const run = async (sql, binds) => (binds[0] === 100
+        ? [{ source: "linkedin.hero", clicks: 4 }, { source: "linkedin.nav", clicks: 2 }, { source: "resume.nav", clicks: 3 }]
+        : [{ source: "linkedin.nav", clicks: 1 }, { source: "github.footer", clicks: 2 }]);
+    const c = await linkClicks(run, 100, 200, 0, 100);
+    assert.equal(c.total, 9);
+    assert.deepEqual(c.by_link, [
+        { link: "linkedin", clicks: 6, prev: 1 },
+        { link: "resume", clicks: 3, prev: 0 },
+        { link: "github", clicks: 0, prev: 2 },
+    ]);
+    assert.deepEqual(c.by_place, [{ place: "nav", clicks: 5 }, { place: "hero", clicks: 4 }]);
+});

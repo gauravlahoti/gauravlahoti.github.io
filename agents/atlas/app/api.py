@@ -1183,7 +1183,7 @@ async def _open_chat_turn(body: Any, conn: Any) -> tuple[int, dict[str, Any]] | 
     # out of avatar still leaves every chat question for Voice.
     ip_hash = limiter.hash_ip(raw_ip)
     want_avatar = (body or {}).get("avatar") is True
-    allowed = want_avatar or limiter.check_and_record(session_id, ip_hash)[0]
+    allowed, deny_reason = (True, None) if want_avatar else limiter.check_and_record(session_id, ip_hash)
 
     # Best-effort geo on the untruncated IP, only for the audit log — it
     # never feeds the model. Kick it off now so it runs concurrently with
@@ -1201,14 +1201,21 @@ async def _open_chat_turn(body: Any, conn: Any) -> tuple[int, dict[str, Any]] | 
             "region":       (geo or {}).get("region"),
             "city":         (geo or {}).get("city"),
         }
-        # Both session and IP buckets cap at 10/24h, so the user-facing
-        # message is the same regardless of which one fired.
-        msg = (
-            "Thanks for the conversation. That's the question budget for "
-            "today (10 per visitor). For anything more, the best place is "
-            "LinkedIn: https://www.linkedin.com/in/glahoti/. Catch you "
-            "tomorrow!"
-        )
+        # Session and IP buckets both cap at 10/24h, so they share one
+        # message; the site-wide daily cap (spec 113) gets its own.
+        if deny_reason == "site":
+            msg = (
+                "Atlas has answered all the questions it can today. It will be "
+                "back tomorrow. In the meantime, Gaurav is on LinkedIn: "
+                "https://www.linkedin.com/in/glahoti/."
+            )
+        else:
+            msg = (
+                "Thanks for the conversation. That's the question budget for "
+                "today (10 per visitor). For anything more, the best place is "
+                "LinkedIn: https://www.linkedin.com/in/glahoti/. Catch you "
+                "tomorrow!"
+            )
         asyncio.create_task(
             log_interaction({
                 "sessionId":      session_id,

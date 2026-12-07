@@ -11,8 +11,8 @@
 # custom_function code below calls Gemini directly, fully bypassing the
 # managed evaluation service. Runs local, in the CLI's own process.
 #
-# Grading calls Vertex AI directly on the `adk-deploy-trail` GCP project (via
-# ADC, google.genai.Client(vertexai=True, project="adk-deploy-trail",
+# Grading calls Vertex AI directly on the `gcp-experiments-490306` GCP project (via
+# ADC, google.genai.Client(vertexai=True, project="gcp-experiments-490306",
 # location="global")) rather than the AI Studio free-tier API key the agent
 # itself uses. Two prior approaches were tried and ruled out first:
 #   - AI Studio API key: the free tier caps each model at 20
@@ -25,14 +25,14 @@
 #     resource-name resolution rejects even the SDK's own documented
 #     example value, and the built-in tool-use metric returned a flat 0.0
 #     across dissimilar cases despite complete trace data.
-# Vertex billing here is pay-as-you-go against adk-deploy-trail's project
+# Vertex billing here is pay-as-you-go against gcp-experiments-490306's project
 # credit balance, NOT the same zero-cost daily-quota model as the AI
 # Studio key — low call volume (32/run) should be trivial, but it is a
 # different cost model, not literally free the way AI Studio is.
 # gemini-3.1-flash-lite / gemini-3.6-flash were confirmed reachable on
 # this project only at location="global" (us-central1 404s).
 #
-# UPDATE: the agent under test now ALSO runs on Vertex/adk-deploy-trail
+# UPDATE: the agent under test now ALSO runs on Vertex/gcp-experiments-490306
 # unconditionally (app/fallback_model.py's FallbackGemini.api_client forces
 # it, ignoring this Makefile target's GEMINI_API_KEY/GOOGLE_GENAI_USE_VERTEXAI
 # env vars) — both gemini-3.7-flash and gemini-3.6-flash proved unreliable
@@ -40,7 +40,7 @@
 # free-tier API key the agent itself uses" framing above is now historical:
 # agent and judge run on the same project, via separate clients, so a
 # `make eval` run's full cost (agent inference + judge grading) now lands
-# on adk-deploy-trail rather than being split across AI Studio (agent, free)
+# on gcp-experiments-490306 rather than being split across AI Studio (agent, free)
 # and Vertex (judge, paid).
 
 metrics_to_run:
@@ -168,7 +168,12 @@ custom_metrics:
           import time, random
           from google import genai
           from google.genai import types as gtypes
-          client = genai.Client(vertexai=True, project="adk-deploy-trail", location="global")
+          import os
+          # Spec 113: the judge runs on the AI Studio FREE tier (the key `make eval`
+          # exports), so grading costs nothing. gemini-3.5-flash-lite was the only
+          # free-tier model answering reliably on 2026-12-07 (Hydrogen, 3.8-flash
+          # and 3.1-flash-lite returned 503 high demand).
+          client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
           resp = None
           last_exc = None
           # gemini-*-pro-preview has a much lower default Vertex quota than
@@ -182,7 +187,7 @@ custom_metrics:
           for attempt in range(10):
               try:
                   resp = client.models.generate_content(
-                      model="gemini-3.1-pro-preview",
+                      model="gemini-3.5-flash-lite",
                       contents=judge_prompt,
                       config=gtypes.GenerateContentConfig(response_mime_type="application/json", temperature=0),
                   )
@@ -283,7 +288,12 @@ custom_metrics:
           import time, random
           from google import genai
           from google.genai import types as gtypes
-          client = genai.Client(vertexai=True, project="adk-deploy-trail", location="global")
+          import os
+          # Spec 113: the judge runs on the AI Studio FREE tier (the key `make eval`
+          # exports), so grading costs nothing. gemini-3.5-flash-lite was the only
+          # free-tier model answering reliably on 2026-12-07 (Hydrogen, 3.8-flash
+          # and 3.1-flash-lite returned 503 high demand).
+          client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
           resp = None
           last_exc = None
           # gemini-*-pro-preview has a much lower default Vertex quota than
@@ -297,7 +307,7 @@ custom_metrics:
           for attempt in range(10):
               try:
                   resp = client.models.generate_content(
-                      model="gemini-3.1-pro-preview",
+                      model="gemini-3.5-flash-lite",
                       contents=judge_prompt,
                       config=gtypes.GenerateContentConfig(response_mime_type="application/json", temperature=0),
                   )

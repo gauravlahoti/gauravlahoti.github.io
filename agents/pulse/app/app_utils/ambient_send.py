@@ -692,6 +692,46 @@ def _what_they_explored(stats: dict[str, Any]) -> str:
     return _section("What they explored", body)
 
 
+LINK_NAMES = {"linkedin": "LinkedIn", "github": "GitHub", "instagram": "Instagram",
+              "email": "Email", "resume": "Resume", "topmate": "Book a 1:1 (Topmate)"}
+PLACE_NAMES = {"hero": "phone hero icons", "nav": "nav bar", "drawer": "menu",
+               "footer": "footer", "page": "in the page"}
+
+
+def _link_clicks(stats: dict[str, Any]) -> str:
+    """Spec 113: taps on the contact links, by link and by where they sat.
+    Absent until the Worker reports `clicks`, so older stats render nothing."""
+    clicks = stats.get("clicks")
+    if not isinstance(clicks, dict):
+        return ""
+    links = clicks.get("by_link") or []
+    total = _int(clicks.get("total"))
+    if not total:
+        return _section("Contact link clicks",
+                        f'<div style="font-size:13px;color:{_MUTED}">Nobody clicked LinkedIn, GitHub, '
+                        f"Instagram, email, resume or Topmate this period.</div>")
+    compare = any(_int(x.get("prev")) for x in links)
+    top = max(_int(x.get("clicks")) for x in links) or 1
+    rows = []
+    for x in links:
+        n = _int(x.get("clicks"))
+        share = n / top
+        change = f" &nbsp;{_delta(n, _int(x.get('prev')))}" if compare else ""
+        rows.append((
+            f'{_esc(LINK_NAMES.get(x.get("link"), x.get("link")))}'
+            f'<div style="margin-top:5px">{_bar([(share, _INK), (1 - share, _LINE)], 4)}</div>',
+            f"{_plural(n, 'click')}{change}",
+        ))
+    body = _rows(rows)
+    places = clicks.get("by_place") or []
+    if places:
+        where = " · ".join(f"{_esc(PLACE_NAMES.get(p.get('place'), p.get('place')))} {_num(p.get('clicks'))}"
+                           for p in places)
+        body += f'<div style="font-size:12px;color:{_MUTED};margin-top:10px">Where they clicked: {where}</div>'
+    note = "vs the week before" if compare else ""
+    return _section(f"Contact link clicks · {_num(total)}", body, note)
+
+
 def _plural(n: int, word: str) -> str:
     return f"{_num(n)} {word}{'' if n == 1 else 's'}"
 
@@ -767,15 +807,17 @@ def _health(stats: dict[str, Any], perf: dict[str, Any] | None = None) -> str:
     return _section("Health", _rows(rows) + detail + info_line + speed)
 
 
-FREE_TIER = "Cloudflare Worker + database, Resend email, GitHub Pages"
-MODEL_PROJECT = "adk-deploy-trail"
-
-
-def models_billed() -> bool:
-    """Whether Gemini and avatar usage on adk-deploy-trail is actually
-    charged. It runs on free credits today, so its list-price estimate is
-    shown but kept out of the total. Set PULSE_MODELS_BILLED=1 when it bills."""
-    return os.environ.get("PULSE_MODELS_BILLED", "0") == "1"
+FREE_TIER = "Cloudflare Worker and database, Resend email, GitHub Pages"
+MODEL_PROJECT = "gcp-experiments-490306"
+# Spec 113: Atlas's hosting and the avatar's Live sessions run on a free-trial
+# project whose credit pays for them. That billing account isn't visible to
+# this service, so its share is estimated and shown apart from the real bill.
+TRIAL_PROJECT = "agents-prototype-deploy"
+TRIAL_STARTED = datetime(2026, 12, 7, tzinfo=timezone.utc)
+TRIAL_ENDS = datetime(2027, 3, 7, tzinfo=timezone.utc)
+# Atlas at min 1 (512Mi, request-based billing), gross list price measured on
+# gcp-experiments-490306 before the move: ₹443 over 14 days.
+ATLAS_HOSTING_INR_PER_DAY = 32.0
 
 
 def spend_parts(cost: dict[str, Any], limit: int = 6) -> list[dict[str, Any]]:
@@ -798,46 +840,83 @@ def spend_parts(cost: dict[str, Any], limit: int = 6) -> list[dict[str, Any]]:
     return out
 
 
-def cost_sources(cost: dict[str, Any], stats: dict[str, Any]) -> list[tuple[str, str, str]]:
-    """Where this month's money goes: (source, amount, basis). Infra is the
-    real bill; Gemini + avatar is estimated from Atlas's usage, in the bill's
-    currency at Google's own rate when the export provides it."""
-    rows = []
+# Bill lines in plain words, naming what each one pays for.
+_SERVICE_LABELS = {
+    "Vertex AI": "Gemini models (Atlas chat, Pulse, Switchboard)",
+    "Cloud Run": "Cloud Run (Pulse, Switchboard, AI Labs tours)",
+    "Artifact Registry": "Image storage",
+    "Cloud Monitoring": "Monitoring",
+}
+
+CostGroup = tuple[str, str, str, list[tuple[str, str, str]]]   # title, note, total, items
+
+
+def cost_groups(cost: dict[str, Any], stats: dict[str, Any],
+                now: datetime | None = None) -> list[CostGroup]:
+    """This month's spend in three groups: what Gaurav pays, what the free
+    trial covers, and what's on free tiers.
+
+    Spec 113: "You pay" is the real bill only. Models on MODEL_PROJECT bill to
+    the same account, so they arrive in it as Vertex AI and nothing is
+    estimated on top. Atlas hosting and the avatar run on the trial project's
+    credit, which this service can't read, so they're estimated from usage."""
+    now = now or datetime.now(timezone.utc)
     cur = cost.get("currency") or "INR"
-    infra = cost.get("mtd") if cost.get("ok") else None
-    rows.append(("Google Cloud infrastructure (Cloud Run, secrets, registry, scheduler)",
-                 _money(infra, cur) if infra is not None
-                 else ("first data due within a day" if cost.get("reason") == "export_pending" else "not connected"),
-                 "actual, from the bill"))
-    usd = (stats.get("model_spend_usd") or {}).get("total")
-    if usd is not None:
-        rate = cost.get("usd_rate")
-        amount = _money(usd * rate, cur) if rate else f"${usd:,.2f}"
-        basis = ("estimate at list price, from Atlas usage" if models_billed() else
-                 f"estimate at list price, from Atlas usage. {MODEL_PROJECT} runs on free credits "
-                 f"today, so this isn't charged and isn't in the total")
-        rows.append((f"Gemini and the avatar ({MODEL_PROJECT})", amount, basis))
-    if infra is not None:
-        billed_models = usd * cost["usd_rate"] if (models_billed() and usd is not None and cost.get("usd_rate")) else 0.0
-        rows.append(("<strong>Total charged so far this month</strong>",
-                     f"<strong>{_money(infra + billed_models, cur)}</strong>", ""))
-    return rows
+    rate = cost.get("usd_rate")
+    groups: list[CostGroup] = []
+
+    if cost.get("ok"):
+        items = [(_SERVICE_LABELS.get(p["service"], p["service"]), _money(p["mtd"], cur), "")
+                 for p in spend_parts(cost)]
+        paid_total = _money(cost["mtd"], cur)
+    else:
+        items = []
+        paid_total = "first data due within a day" if cost.get("reason") == "export_pending" else "not connected"
+    groups.append(("You pay", "Gaurav_billing, actual from the Google Cloud bill", paid_total, items))
+
+    if now < TRIAL_ENDS:
+        items, covered = [], 0.0
+        avatar_usd = (stats.get("model_spend_usd") or {}).get("avatar")
+        if avatar_usd is not None and rate:
+            covered += avatar_usd * rate
+            items.append(("Atlas avatar and voice chats", _money(avatar_usd * rate, cur), "estimated from Atlas usage"))
+        month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        days = (now - max(month_start, TRIAL_STARTED)).days + 1
+        covered += days * ATLAS_HOSTING_INR_PER_DAY
+        items.append(("Atlas hosting, always on", _money(days * ATLAS_HOSTING_INR_PER_DAY, "INR"), "estimated"))
+        left = (TRIAL_ENDS - now).days
+        groups.append(("Free trial covers",
+                       f"{TRIAL_PROJECT} credit, not charged. Ends {TRIAL_ENDS.strftime('%-d %b %Y')}, "
+                       f"{left} days left: move Atlas hosting and settle the avatar before then",
+                       _money(covered, "INR"), items))
+
+    groups.append(("Free tiers", "within free limits, not charged", _money(0, cur),
+                   [("Eval judge (AI Studio), Cloudflare Worker and database, Resend email, GitHub Pages", "", "")]))
+    return groups
 
 
-def _sources_table(rows: list[tuple[str, str, str]]) -> str:
-    body = "".join(
-        f'<tr><td style="padding:7px 0;border-top:1px solid {_LINE};font-size:13px;color:{_INK}">{name}'
-        + (f'<div style="font-size:11px;color:{_FAINT};margin-top:2px">{basis}</div>' if basis else "")
-        + f'</td><td style="padding:7px 0 7px 10px;border-top:1px solid {_LINE};font-size:13px;color:{_INK};'
-        f'text-align:right;white-space:nowrap;vertical-align:top">{amount}</td></tr>'
-        for name, amount, basis in rows
-    )
+def _sources_table(groups: list[CostGroup]) -> str:
+    def head(title: str, note: str, total: str, colour: str) -> str:
+        return (f'<tr><td style="padding:12px 0 4px;border-top:1px solid {_LINE};font-size:14px;color:{colour}">'
+                f'<strong>{title}</strong>'
+                f'<div style="font-size:11px;color:{_FAINT};margin-top:2px;line-height:1.5">{note}</div></td>'
+                f'<td style="padding:12px 0 4px 10px;border-top:1px solid {_LINE};font-size:14px;color:{colour};'
+                f'text-align:right;white-space:nowrap;vertical-align:top"><strong>{total}</strong></td></tr>')
+
+    def item(name: str, amount: str, basis: str) -> str:
+        return (f'<tr><td style="padding:3px 0 3px 14px;font-size:13px;color:{_INK}">{name}'
+                + (f' <span style="font-size:11px;color:{_FAINT}">· {basis}</span>' if basis else "")
+                + f'</td><td style="padding:3px 0 3px 10px;font-size:13px;color:{_MUTED};text-align:right;'
+                f'white-space:nowrap;vertical-align:top">{amount}</td></tr>')
+
+    body = ""
+    for i, (title, note, total, items) in enumerate(groups):
+        body += head(title, note, total, _INK if i == 0 else _GOOD)
+        body += "".join(item(*it) for it in items)
     return (f'<div style="font-size:12px;color:{_MUTED};margin:14px 0 4px">Where the money goes</div>'
             f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{body}</table>'
-            f'<div style="font-size:11px;color:{_FAINT};margin-top:8px;line-height:1.5">Free tier, not in the '
-            f"total: {FREE_TIER}. They cost nothing while usage stays within their free limits.</div>"
-            f'<div style="font-size:11px;color:{_FAINT};margin-top:4px;line-height:1.5">Not counted yet: voice '
-            f"transcription and speech, evaluation runs.</div>")
+            f'<div style="font-size:11px;color:{_FAINT};margin-top:8px;line-height:1.5">The trial credit '
+            f"balance isn't visible here. Check Billing, then Reports, on that account.</div>")
 
 
 def _cost_watch(cost: dict[str, Any], images: Images, stats: dict[str, Any] | None = None) -> str:
@@ -855,14 +934,14 @@ def _cost_watch(cost: dict[str, Any], images: Images, stats: dict[str, Any] | No
                                "day, and real costs appear here from then."),
         }.get(cost.get("reason"), "Billing data couldn't be read this run.")
         return _section("Cost watch", f'<div style="font-size:13px;color:{_MUTED}">{why}</div>'
-                        + _sources_table(cost_sources(cost, stats or {})) + flag_html)
+                        + _sources_table(cost_groups(cost, stats or {})) + flag_html)
     cur = cost["currency"]
     budget = float(cost.get("budget") or 0) or 1.0
     used = min(cost["mtd"] / budget, 1.0)
     fc_extra = max(0.0, min(cost["forecast"], budget) - cost["mtd"]) / budget
     pace_colour = _BAD if cost.get("over_budget") else _GOOD
     body = (
-        f'<div style="font-size:13px;color:{_INK}">Google Cloud bill: <strong>{_money(cost["mtd"], cur)}</strong> '
+        f'<div style="font-size:13px;color:{_INK}">You pay <strong>{_money(cost["mtd"], cur)}</strong> '
         f'so far this month, <span style="color:{pace_colour}">on pace for {_money(cost["forecast"], cur)}</span> '
         f'<span style="color:{_MUTED}">against a {_money(budget, cur)} budget</span></div>'
         f'<div style="margin-top:10px">'
@@ -897,7 +976,7 @@ def _cost_watch(cost: dict[str, Any], images: Images, stats: dict[str, Any] | No
     if cost.get("partial_from"):
         body += (f'<div style="font-size:12px;color:{_MUTED};margin-top:8px">The billing export starts '
                  f"{cost['partial_from']}, so spend before that isn't included this month.</div>")
-    body += _sources_table(cost_sources(cost, stats or {}))
+    body += _sources_table(cost_groups(cost, stats or {}))
     for mv in cost.get("movers") or []:
         what = "new this week" if mv.get("new") else f"up from {_money(mv['last_week'], cur)} the week before"
         body += (f'<div style="font-size:13px;color:{_WARN};margin-top:10px">▲ <strong>{_esc(mv["service"])}'
@@ -1007,9 +1086,8 @@ def _about(ai: str, usage: dict[str, Any], cost: dict[str, Any]) -> str:
             f'<div style="font-size:12px;color:{_MUTED};margin-top:10px">This report: '
             f"{_plural(usage['calls'], 'model call')} · {_num(usage['tokens_in'])} input tokens · "
             f"{_num(usage['tokens_out'] + usage['thinking'])} output tokens, {_num(usage['thinking'])} of them thinking · "
-            f"about ${usd:,.3f}{local} at {_esc(model_label(usage['model']))} list prices"
-            + ("." if models_billed() else
-               f", on {MODEL_PROJECT}'s free credits, so nothing is charged today.")
+            f"about ${usd:,.3f}{local} at {_esc(model_label(usage['model']))} list prices, "
+            f"in the Google Cloud bill above."
             + "</div>"
         )
     return _section("About this report", body)
@@ -1051,6 +1129,7 @@ def build_email(stats: dict[str, Any], cost: dict[str, Any], titles: dict[str, s
         + _journey(stats)
         + _what_they_asked(stats, themes_html, ai if themes_html else "")
         + _what_they_explored(stats)
+        + _link_clicks(stats)
         + _reach(stats, titles)
         + _health(stats, perf)
         + _cost_watch(cost, images, stats)

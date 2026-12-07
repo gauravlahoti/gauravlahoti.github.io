@@ -270,24 +270,30 @@ def test_no_section_states_its_own_fixed_window():
 def test_cost_watch_lists_every_source():
     html = _email()
     assert "Where the money goes" in html
-    assert "Google Cloud infrastructure" in html and "actual, from the bill" in html
-    assert "Gemini and the avatar (adk-deploy-trail)" in html and "estimate at list price, from Atlas usage" in html
-    assert "₹151" in html                    # 1.72 USD at Google's 88 rupee rate
-    # adk-deploy-trail runs on free credits: shown, but only the bill is charged.
-    assert "free credits" in html and "Total charged so far this month" in html
-    assert "<strong>₹312</strong>" in html
-    # Free-tier services sit outside the table and the total, and say so.
-    rows = ambient_send.cost_sources(_COST, _STATS)
-    assert not any("Cloudflare" in name for name, _, _ in rows)
-    assert "Free tier, not in the total: Cloudflare Worker + database, Resend email, GitHub Pages" in html
-    rows = ambient_send.cost_sources({"ok": False}, {"model_spend_usd": {"total": 2.5}})
-    assert rows[0][1] == "not connected" and rows[1][1] == "$2.50"   # no rate: shown in USD
+    # Spec 113: three groups, paid first; the paid total is the bill alone.
+    for title in ("You pay", "Free trial covers", "Free tiers"):
+        assert f"<strong>{title}</strong>" in html
+    assert "Gaurav_billing, actual from the Google Cloud bill" in html and "<strong>₹312</strong>" in html
+    assert "Eval judge (AI Studio), Cloudflare Worker and database, Resend email, GitHub Pages" in html
+    groups = ambient_send.cost_groups({"ok": False}, {"model_spend_usd": {"avatar": 2.5}})
+    assert groups[0][0] == "You pay" and groups[0][2] == "not connected"
 
 
-def test_billed_models_count_in_the_total(monkeypatch):
-    monkeypatch.setenv("PULSE_MODELS_BILLED", "1")
-    html = _email()
-    assert "<strong>₹464</strong>" in html and "free credits" not in html   # 312.4 + 151.36, rounded
+def test_trial_spend_is_its_own_group_and_not_in_what_you_pay():
+    """Spec 113: the avatar and Atlas hosting run on free-trial credit."""
+    when = ambient_send.datetime(2026, 12, 20, tzinfo=ambient_send.timezone.utc)
+    stats = {"model_spend_usd": {"tokens": 4.0, "avatar": 2.0, "total": 6.0}}
+    paid, trial, free = ambient_send.cost_groups(_COST, stats, now=when)
+    assert paid[2] == "₹312"                                    # bill only, no estimates added
+    assert dict((n, a) for n, a, _ in trial[3]) == {"Atlas avatar and voice chats": "₹176",
+                                                    "Atlas hosting, always on": "₹448"}  # 14 days x ₹32
+    assert trial[2] == "₹624" and "not charged" in trial[1] and "7 Mar 2027" in trial[1]
+    assert free[0] == "Free tiers"
+    # Bill lines are named for what they pay for.
+    assert any(n.startswith("Cloud Run (") for n, _, _ in paid[3])
+    # After the trial ends, its group disappears.
+    later = ambient_send.cost_groups(_COST, stats, now=ambient_send.datetime(2027, 3, 8, tzinfo=ambient_send.timezone.utc))
+    assert [g[0] for g in later] == ["You pay", "Free tiers"]
 
 
 def test_header_has_no_headline_line():
@@ -638,3 +644,25 @@ def test_visitor_delta_returns_once_both_spans_use_the_new_count():
     assert "▲ 25%" in ambient_send.build_email(stats, _COST, _TITLES, [], "", _RECS, _PERF)[0]
     # An older Worker sends no cutover: compare as before.
     assert ambient_data.visitors_comparable(_STATS)
+
+
+def test_link_clicks_section():
+    """Spec 113: contact-link clicks, by link and by place."""
+    stats = dict(_STATS)
+    stats["clicks"] = {"total": 9,
+                       "by_link": [{"link": "linkedin", "clicks": 6, "prev": 2},
+                                   {"link": "resume", "clicks": 3, "prev": 0}],
+                       "by_place": [{"place": "hero", "clicks": 5}, {"place": "nav", "clicks": 4}]}
+    html = ambient_send._link_clicks(stats)
+    assert "Contact link clicks · 9" in html and "vs the week before" in html
+    assert "LinkedIn" in html and "6 clicks" in html and "▲ 200%" in html
+    assert "Resume" in html and "3 clicks" in html
+    assert "phone hero icons 5 · nav bar 4" in html
+    # First week: nothing to compare with, so no arrows.
+    stats["clicks"]["by_link"] = [{"link": "github", "clicks": 1, "prev": 0}]
+    first = ambient_send._link_clicks(stats)
+    assert "1 click<" in first and "new" not in first and "vs the week before" not in first
+    # Zero clicks still says so; a Worker without the field renders nothing.
+    assert "Nobody clicked" in ambient_send._link_clicks({"clicks": {"total": 0, "by_link": []}})
+    assert ambient_send._link_clicks({}) == ""
+    assert "Contact link clicks" in ambient_send.build_email(stats, _COST, _TITLES, _TLDR, "", _RECS, _PERF)[0]

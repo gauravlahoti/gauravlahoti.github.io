@@ -17,7 +17,7 @@ import os
 
 from google.adk.apps import App
 
-# Pulse runs on Vertex AI against `adk-deploy-trail`, the same project Atlas
+# Pulse runs on Vertex AI against `gcp-experiments-490306`, the same project Atlas
 # uses, via ADC — in production the Cloud Run service account, locally
 # `gcloud auth application-default login`. It used to prefer an AI Studio key
 # when one was present, but that tier throttles on a shared spend cap and took
@@ -25,7 +25,7 @@ from google.adk.apps import App
 # stray local gcloud config can't silently point Pulse somewhere else. This
 # block runs at import (app/__init__.py imports this module) so the env is set
 # before the agent's first model call.
-PULSE_VERTEX_PROJECT = "adk-deploy-trail"
+PULSE_VERTEX_PROJECT = "gcp-experiments-490306"
 PULSE_VERTEX_LOCATION = "global"
 
 os.environ["GOOGLE_CLOUD_PROJECT"] = PULSE_VERTEX_PROJECT

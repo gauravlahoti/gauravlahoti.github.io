@@ -3,7 +3,7 @@
     uv run python app/dev_scripts/preview_note_emails.py <out_dir> [--no-ai] [--send]
 
 Uses the live corpus for the pick allowlist and, unless --no-ai, makes one
-real Gemini call (ADC, adk-deploy-trail) on a sample chat, so the preview
+real Gemini call (ADC, gcp-experiments-490306) on a sample chat, so the preview
 shows Atlas's actual read. Writes briefing.html, receipt.html and the
 fallback versions (no AI read). Sends nothing unless --send, which mails
 both emails (with the AI read) to GAURAV_CONTACT_EMAIL only, subjects marked

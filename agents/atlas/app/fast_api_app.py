@@ -18,6 +18,13 @@ import os
 import google.auth
 from fastapi import FastAPI
 from google.adk.cli.fast_api import get_fast_api_app
+from google.adk.telemetry import google_cloud as _adk_google_cloud
+
+# Spec 113: otel_to_cloud makes ADK export gen_ai token/latency metrics to
+# Cloud Monitoring every few seconds, billed as Prometheus samples (about
+# ₹140/month, the largest non-model line on the bill). Nothing reads them.
+# Traces and logs stay on; only the metrics reader is dropped.
+_adk_google_cloud._get_gcp_metrics_exporter = lambda *_a, **_k: None
 from google.cloud import logging as google_cloud_logging
 
 from app.api import register_routes

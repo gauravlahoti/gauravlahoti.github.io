@@ -145,8 +145,9 @@ async def get_visitor_stats() -> dict[str, Any]:
           usage_mtd: [{model, turns, tokens_in, tokens_out, avatar_seconds}]
             this month's model usage
           model_spend_usd: {tokens, avatar, total} this month's ESTIMATED
-            Gemini + avatar spend in USD, billed to adk-deploy-trail, which the
-            billing export can't see
+            Atlas spend in USD at list price. Since spec 113 the tokens bill
+            to Gaurav_billing (already in the cost summary as Vertex AI) and
+            the avatar runs on free-trial credit, so neither adds to the bill
           modes / prev_modes: [{mode, turns, sessions, avatar_seconds,
                                 median_first_ms}]
           statuses: [{status, count}]   (ok, interrupted, scope_blocked, ...)
@@ -215,7 +216,7 @@ ALWAYS_ON_OK = {"atlas"}
 
 def _budget() -> float:
     try:
-        return float(os.environ.get("PULSE_COST_BUDGET", "1200"))
+        return float(os.environ.get("PULSE_COST_BUDGET", "1000"))
     except ValueError:
         return 1200.0
 
@@ -574,8 +575,9 @@ async def get_recent_changes(days: int = 21) -> dict[str, Any]:
 
 
 # --- Model spend estimate (spec 84) --------------------------------------------
-# Gemini and the avatar run on adk-deploy-trail, billed to an account the
-# billing export can't read, so their spend is estimated from usage.
+# Estimated from Atlas's own usage. Since spec 113 only the avatar share is
+# shown from this (it runs on free-trial credit the export can't see); the
+# token share is in the real bill as Vertex AI.
 #
 # Token prices: Gemini API standard paid tier, USD per 1M tokens (input,
 # output including thinking), from ai.google.dev/gemini-api/docs/pricing,
