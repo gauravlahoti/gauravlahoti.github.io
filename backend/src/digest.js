@@ -87,6 +87,43 @@ async function modes(run, from, to) {
  * @param {number} prevFrom comparison start
  * @param {number} prevTo   comparison end
  */
+/**
+ * Spec 113: clicks on the contact links in (from, to], with the same span a
+ * week earlier for comparison. One row per click (a visitor tapping LinkedIn
+ * twice counts twice), capped per session by WIDGET_EVENT_CAPS.
+ */
+export async function linkClicks(run, from, to, prevFrom, prevTo) {
+    const r = async (sql, binds) => (await run(sql, binds)) || [];
+    const rows = await r(
+        `SELECT source, COUNT(*) AS clicks FROM widget_events
+         WHERE event = 'link' AND at > ? AND at <= ? GROUP BY source`,
+        [from, to]
+    );
+    const prev = await r(
+        `SELECT source, COUNT(*) AS clicks FROM widget_events
+         WHERE event = 'link' AND at > ? AND at <= ? GROUP BY source`,
+        [prevFrom, prevTo]
+    );
+    const sum = (list, i) => {
+        const out = {};
+        for (const row of list) {
+            const key = String(row.source).split(".")[i];
+            out[key] = (out[key] || 0) + (Number(row.clicks) || 0);
+        }
+        return out;
+    };
+    const now = sum(rows, 0), before = sum(prev, 0), places = sum(rows, 1);
+    return {
+        total: Object.values(now).reduce((a, b) => a + b, 0),
+        by_link: LINK_TARGETS.map((link) => ({ link, clicks: now[link] || 0, prev: before[link] || 0 }))
+            .filter((x) => x.clicks || x.prev)
+            .sort((a, b) => b.clicks - a.clicks || b.prev - a.prev),
+        by_place: LINK_PLACES.map((place) => ({ place, clicks: places[place] || 0 }))
+            .filter((x) => x.clicks)
+            .sort((a, b) => b.clicks - a.clicks),
+    };
+}
+
 export async function digestExtras(run, from, to, prevFrom, prevTo) {
     const winStart = from;   // keeps the queries below readable
     const now = to;
@@ -227,6 +264,13 @@ export async function digestExtras(run, from, to, prevFrom, prevTo) {
         console.warn("[digest] widget_events unavailable (migration 014 not applied?)", err?.message || err);
     }
 
+    let clicks = { total: 0, by_link: [], by_place: [] };
+    try {
+        clicks = await linkClicks(run, from, to, prevFrom, prevTo);
+    } catch (err) {
+        console.warn("[digest] link clicks unavailable", err?.message || err);
+    }
+
     const funnelRow = (await r(
         `SELECT COUNT(DISTINCT session_id) AS sessions,
                 COUNT(DISTINCT CASE WHEN session_id IN (${chattedSessions}) THEN session_id END) AS chatted,
@@ -273,6 +317,7 @@ export async function digestExtras(run, from, to, prevFrom, prevTo) {
         emails,
         fallback: { turns: Number(fallback.n || 0), fell_back: Number(fallback.fell_back || 0) },
         top_posts: posts,
+        clicks,
         funnel: {
             sessions: Number(funnelRow.sessions) || 0,
             chatted: Number(funnelRow.chatted) || 0,
@@ -295,6 +340,11 @@ const OPEN_SOURCES = new Set(["fab", "hero", "bottombar", "webmcp", "hero-try", 
 // or a starter chip inside the panel ("panel-2").
 const CHIP_SOURCE_RE = /^(hero-try-(ai-\d{1,2}|lab-[a-z0-9-]{1,32})|panel-\d{1,2})$/;
 const SESSION_RE = /^[A-Za-z0-9_-]{8,128}$/;
+// Spec 113: outbound clicks on the contact links, "<link>.<place>", e.g.
+// "linkedin.hero" for the phone hero icons.
+export const LINK_TARGETS = ["linkedin", "github", "instagram", "email", "resume", "topmate"];
+export const LINK_PLACES = ["nav", "hero", "drawer", "footer", "page"];
+const LINK_SOURCE_RE = new RegExp(`^(${LINK_TARGETS.join("|")})\\.(${LINK_PLACES.join("|")})$`);
 
 /** Rows kept per session / per visitor_hash in any 24h. A real visit sends a
  * handful; the caps only bound what a script hammering the endpoint can write. */
@@ -311,6 +361,8 @@ export function widgetEventFields(body) {
         if (!OPEN_SOURCES.has(source)) return null;
     } else if (event === "chip") {
         if (!CHIP_SOURCE_RE.test(source)) return null;
+    } else if (event === "link") {
+        if (!LINK_SOURCE_RE.test(source)) return null;
     } else {
         return null;
     }

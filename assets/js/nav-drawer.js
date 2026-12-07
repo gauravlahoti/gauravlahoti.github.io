@@ -9,7 +9,11 @@
 // menu did nothing visible and froze page scroll until tapped again. One
 // module now, so there's nothing left to drift.
 
+import { initLinkClicks } from "./link-clicks.js";
+
 export function initNavDrawer() {
+    // Spec 113: contact-link click counts ride along on every page with the nav.
+    initLinkClicks();
     const trigger = document.querySelector("[data-nav-trigger]");
     const drawer  = document.querySelector("[data-nav-drawer]");
     if (!trigger || !drawer) return;

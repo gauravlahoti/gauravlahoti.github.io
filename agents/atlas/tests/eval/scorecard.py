@@ -20,7 +20,7 @@ raised for the run):
   .venv/bin/python tests/eval/scorecard.py [--url URL] [--modes text,voice] [--out DIR]
 
 Costs: one Atlas turn per case per mode, plus one judge call each
-(gemini-3.1-pro-preview on adk-deploy-trail). Email tools must be
+(gemini-3.5-flash-lite on the AI Studio free tier; needs GEMINI_API_KEY). Email tools must be
 unconfigured locally (no RESEND_MCP_URL), so send cases never send.
 """
 
@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import json
+import os
 import random
 import re
 import statistics
@@ -42,8 +43,7 @@ HERE = Path(__file__).resolve().parent
 ATLAS = HERE.parents[1]
 REPO = ATLAS.parents[1]
 EVALSET = HERE / "evalsets" / "portfolio.evalset.json"
-JUDGE_MODEL = "gemini-3.1-pro-preview"  # resolved via gcloud model-garden (CAN_PREDICT=Yes)
-JUDGE_PROJECT = "adk-deploy-trail"
+JUDGE_MODEL = "gemini-3.5-flash-lite"  # AI Studio free tier (spec 113): grading costs nothing
 
 # Word budgets per mode (instruction.py Style + guardrails.SPOKEN_REPLY_NOTE),
 # with 15% slack: the rule is a target, not a hard cut.
@@ -235,7 +235,7 @@ def main() -> None:
     cases = load_cases()
     corpus = load_corpus()
     issuers = cert_issuers()
-    client = genai.Client(vertexai=True, project=JUDGE_PROJECT, location="global")
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])  # free-tier key, see Makefile _FREE_KEY
 
     jobs = [(c, m) for m in modes for c in cases]
     print(f"Running {len(jobs)} turns ({len(cases)} cases x {modes})...", flush=True)

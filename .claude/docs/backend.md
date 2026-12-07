@@ -214,6 +214,7 @@ recovers doesn't page anyone; only the final give-up emits `EMAIL_SEND_FAILED`.
 clears it. While set, every session id the site mints is prefixed `owner-`.
 
 - `POST /api/pageview` and `POST /api/widget-event` drop `owner-` sessions at ingest.
+- `POST /api/widget-event` also takes `event: "link"` with `source: "<link>.<place>"` (spec 113): contact-link clicks from `assets/js/link-clicks.js`. Both parts are allowlisted (`LINK_TARGETS`, `LINK_PLACES` in `src/digest.js`); the digest reports them as `clicks`.
 - `agent_interactions` keeps them (the transcripts help debug Atlas), but every visitor-facing
   count adds `NOT_OWNER`: conversations, top questions, the interactions Pulse reads, modes,
   map "chatted", the 14-day chat line, the journey, the rollup's `conversations`/`turns`, and

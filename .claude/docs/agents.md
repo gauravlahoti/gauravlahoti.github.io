@@ -60,7 +60,7 @@ Do NOT hand-edit `pyproject.toml [tool.agents-cli]` or `App(name="app")` — the
 | Local dev (FastAPI) | `make dev` (atlas `:8000`, pulse `:8001`) |
 | One-shot smoke test | `agents-cli run "your prompt"` |
 | Lint | `make lint` |
-| Eval gate (atlas only, before deploy) | `make eval` — agent under test and grading judge both run on Vertex (adk-deploy-trail project); `make eval-quick` for a cheap 2-case check |
+| Eval gate (atlas only, before deploy) | `make eval` — agent under test on Vertex (gcp-experiments-490306), grading judge on the AI Studio free tier (spec 113); `make eval-quick` for a cheap 2-case check |
 | Refresh corpus (atlas only) | `make corpus` — **before every atlas deploy**; syncs `../../content/*.json` → `app/corpus/` |
 | Deploy | `make deploy` (atlas → `atlas`; pulse → `pulse`). Sets the full env/secret set inline. |
 
@@ -84,7 +84,7 @@ Both jobs send `AMBIENT_TRIGGER_TOKEN` in the `x-internal-token` header. Pulse U
 
 See each `.env.example`. Common to both: `AGENT_LOG_URL`, `AGENT_LOG_TOKEN`, `RESEND_MCP_URL`, `MCP_CALLER_TOKEN`, `RESEND_FROM_ADDRESS`, `NOTE_FROM_ADDRESS`, `GAURAV_CONTACT_EMAIL`. Atlas-only: `ALLOW_ORIGINS`, `RESUME_PDF_URL`, `CORPUS_LIVE_*`, plus a vestigial `GEMINI_API_KEY` secret its model code no longer reads. Pulse-only: `AMBIENT_TRIGGER_TOKEN`. All secrets come from Secret Manager.
 
-**Both agents call Vertex AI on `adk-deploy-trail` via ADC, not an AI Studio key.** Atlas forces it in `FallbackGemini.api_client` (`ATLAS_VERTEX_PROJECT`); Pulse sets it at import in `app/agent.py` (`PULSE_VERTEX_PROJECT`). Pulse used to prefer `GEMINI_API_KEY` when present and was cut over 2026-09-21, because the shared AI Studio spend cap throttled the digest. The Cloud Run runtime service account (`593919045544-compute@developer.gserviceaccount.com`, in the hosting project `gcp-experiments-490306`) holds `roles/aiplatform.user` **on `adk-deploy-trail`** — that cross-project grant is what makes the calls work, and revoking it takes every agent down with a `403 CONSUMER_INVALID`.
+**Both agents call Vertex AI on `gcp-experiments-490306` via ADC, not an AI Studio key** (moved from `adk-deploy-trail` 2026-12-07, spec 113; Atlas's avatar Live sessions use `agents-prototype-deploy`, `AVATAR_VERTEX_PROJECT`). Atlas forces it in `FallbackGemini.api_client` (`ATLAS_VERTEX_PROJECT`); Pulse sets it at import in `app/agent.py` (`PULSE_VERTEX_PROJECT`). Pulse used to prefer `GEMINI_API_KEY` when present and was cut over 2026-09-21, because the shared AI Studio spend cap throttled the digest. The Cloud Run runtime service account (`593919045544-compute@developer.gserviceaccount.com`, in the hosting project `gcp-experiments-490306`) holds `roles/aiplatform.user` **on `adk-deploy-trail`** — that cross-project grant is what makes the calls work, and revoking it takes every agent down with a `403 CONSUMER_INVALID`.
 
 ## Ingress: route allowlists (Atlas spec 85, Pulse spec 101)
 

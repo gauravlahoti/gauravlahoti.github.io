@@ -1,6 +1,6 @@
 # atlas (chat-widget agent)
 
-Google ADK Python agent powering the portfolio chat widget. Answers questions about Gaurav using live retrieval tools that fetch `content/*.json` from the site at request time (`app/corpus_live.py`, short TTL + bundled snapshot as offline fallback), so content edits reflect with NO redeploy. Deployed on Cloud Run (`min-instances=1`, escalated from spec 51's original 0 after recurring cold-start reports — see the `deploy` target's comment in `Makefile`).
+Google ADK Python agent powering the portfolio chat widget. Answers questions about Gaurav using live retrieval tools that fetch `content/*.json` from the site at request time (`app/corpus_live.py`, short TTL + bundled snapshot as offline fallback), so content edits reflect with NO redeploy. Deployed on Cloud Run in the free-trial project `agents-prototype-deploy` (spec 113; models on `gcp-experiments-490306`) (`min-instances=1`, escalated from spec 51's original 0 after recurring cold-start reports — see the `deploy` target's comment in `Makefile`).
 
 ## Commands
 
@@ -9,7 +9,7 @@ Google ADK Python agent powering the portfolio chat widget. Answers questions ab
 | `make dev` | FastAPI dev server on `:8000`, prod route allowlist on. `ATLAS_DEV_ROUTES=1 make dev` opens ADK's dev UI and `/run_sse` |
 | `agents-cli playground` | Interactive ADK web UI |
 | `agents-cli run "prompt"` | One-shot smoke test |
-| `make eval` | Full 21-case eval gate. Both the agent under test and the **grading judge run on Vertex** (adk-deploy-trail project) — the agent's own `FallbackGemini.api_client` forces Vertex/adk-deploy-trail unconditionally, regardless of this command's `GEMINI_API_KEY`/`GOOGLE_GENAI_USE_VERTEXAI=False` env vars |
+| `make eval` | Full 21-case eval gate. The agent under test runs on Vertex (gcp-experiments-490306, paid); the **grading judge runs on the AI Studio free tier** (gemini-3.5-flash-lite, spec 113) — the agent's own `FallbackGemini.api_client` forces Vertex/gcp-experiments-490306 unconditionally, regardless of this command's `GEMINI_API_KEY`/`GOOGLE_GENAI_USE_VERTEXAI=False` env vars |
 | `make eval-quick` | Cheap 2-case smoke eval (routine checks) |
 | `uv run pytest tests/unit tests/integration` | Unit + integration tests |
 | `agents-cli lint` | Code quality check |
@@ -19,7 +19,7 @@ Google ADK Python agent powering the portfolio chat widget. Answers questions ab
 ## Workflow
 
 1. Edit agent logic in `app/`
-2. Run `make eval` (agent and judge both on adk-deploy-trail Vertex) — iterate until evals pass
+2. Run `make eval` (agent on gcp-experiments Vertex, judge on the free tier) — iterate until evals pass. Only before an Atlas deploy: every run spends paid chat tokens
 3. Run `uv run pytest tests/unit tests/integration`
 4. Get explicit approval, then deploy
 

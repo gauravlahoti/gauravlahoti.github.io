@@ -73,7 +73,7 @@ _tools = [
 root_agent = Agent(
     name="root_agent",
     # Every model in the cascade is
-    # pinned to Vertex AI on adk-deploy-trail for reliable capacity — 3.7-flash
+    # pinned to Vertex AI (gcp-experiments-490306) for reliable capacity — 3.7-flash
     # was hitting near-constant 503s on the AI Studio free tier in production.
     # The fallback now exists purely for model-availability redundancy, not a
     # different cost tier: on a 429/503 from the primary we transparently
@@ -84,9 +84,14 @@ root_agent = Agent(
     # queueing spikes, 3.8-flash ~10s with failures. ~1.3s is the floor for this
     # prompt, so Lite buys no speed; it's the equally fast capacity fallback,
     # and 3.7 stays last. Promote 3.8 here once its latency settles.
+    # Spec 113 (2026-12-07, ₹1,000/month budget): led by gemini-3.5-flash-lite.
+    # Measured on gcp-experiments-490306 with Atlas's thinking config: first
+    # text 0.9s and no thinking tokens, vs 3.6-flash 17.1s (spike) and
+    # 3.1-flash-lite 2.4s; about a third of 3.6-flash's token price, and no
+    # 2027 price rise. 3.6-flash stays as the capacity fallback.
     model=FallbackGemini(
-        model="gemini-3.6-flash",
-        fallback_models=["gemini-3.5-flash-lite", "gemini-3.7-flash"],
+        model="gemini-3.5-flash-lite",
+        fallback_models=["gemini-3.6-flash", "gemini-3.7-flash"],
         retry_options=types.HttpRetryOptions(attempts=1),
     ),
     instruction=SYSTEM_INSTRUCTION,

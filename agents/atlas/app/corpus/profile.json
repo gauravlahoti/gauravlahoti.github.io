@@ -20,11 +20,12 @@
     "email": "gaurav.lahoti25@gmail.com",
     "linkedin": "https://www.linkedin.com/in/glahoti/",
     "github": "https://github.com/gauravlahoti",
+    "instagram": "https://www.instagram.com/agentsdecoded/",
     "credly": "https://www.credly.com/users/gaurav-lahoti.a6cc6340",
     "topmate": "https://topmate.io/gaurav_lahoti25",
     "resume": "/resume.pdf",
-    "agentApi": "https://atlas-lw4bt7nrba-uc.a.run.app/api/agent-chat",
-    "agentWarm": "https://atlas-lw4bt7nrba-uc.a.run.app/api/agent-chat/warm",
+    "agentApi": "https://atlas-759590629307.us-central1.run.app/api/agent-chat",
+    "agentWarm": "https://atlas-759590629307.us-central1.run.app/api/agent-chat/warm",
     "pageviewApi": "https://gaurav-portfolio-resume-gate.gaurav-lahoti25.workers.dev/api/pageview",
     "metricsApi": "https://gaurav-portfolio-resume-gate.gaurav-lahoti25.workers.dev/api/post-metrics",
     "agentStatsApi": "https://gaurav-portfolio-resume-gate.gaurav-lahoti25.workers.dev/api/agent-stats",
@@ -244,12 +245,12 @@
     {
       "company": "Deloitte",
       "logo": "deloitte",
-      "tenure": "7 yrs 3 mos",
+      "tenure": "7 yrs 4 mos",
       "workMode": "Hybrid",
       "roles": [
         { "title": "Consultant", "start": "2019-09", "end": "2021-05", "duration": "1 yr 9 mos", "location": "Hyderabad, Telangana, India", "skills": ["Boomi", "Apigee X", "Google Cloud", "AWS"] },
         { "title": "Senior Consultant", "start": "2021-06", "end": "2025-05", "duration": "4 yrs", "location": "Hyderabad, Telangana, India", "skills": ["Apigee X", "Google Cloud", "AWS ML", "Python"] },
-        { "title": "Manager", "start": "2025-06", "end": null, "duration": "1 yr 6 mos", "location": "Gurugram, Haryana, India", "skills": ["Google Cloud", "AWS", "ADK", "LangGraph", "MCP", "A2A", "Claude Code"] }
+        { "title": "Manager", "start": "2025-06", "end": null, "duration": "1 yr 7 mos", "location": "Gurugram, Haryana, India", "skills": ["Google Cloud", "AWS", "ADK", "LangGraph", "MCP", "A2A", "Claude Code"] }
       ]
     }
   ],

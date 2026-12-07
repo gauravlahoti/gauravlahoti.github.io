@@ -98,7 +98,7 @@ Google ADK projects: **Atlas** (chat widget + avatar, service `atlas`), **Pulse*
 ⚠️ **Never take a Google model ID from docs, a blog, or memory.** The callable Vertex publisher ID often carries a `-preview` suffix the docs never mention. Resolve it first, and check the **second** column says `Yes` (`CAN_PREDICT`):
 
 ```bash
-gcloud ai model-garden models list --project=adk-deploy-trail | grep -i <family>
+gcloud ai model-garden models list --project=gcp-experiments-490306 | grep -i <family>
 ```
 
 A 404 here is a naming problem, not the location problem `agents/atlas/CLAUDE.md` describes.
@@ -108,6 +108,8 @@ A 404 here is a naming problem, not the location problem `agents/atlas/CLAUDE.md
 If Atlas's Cloud Run URL changes, update `profile.json` agent links + the `index.html` CSP. After a Pulse deploy, repoint the two Cloud Scheduler jobs.
 
 **Cloud Run cost rule.** Every new service (tours, tests, demos) deploys with `--min-instances 0`, a low `--max-instances`, and request-based billing (`--cpu-throttling`). Always-on CPU on the Agentic Harness tour cost about ₹40 a day before it was caught. Atlas runs at min 1 on purpose. Run `/cost-optimizer` after any new or test deployment.
+
+**Budget and project split (spec 113).** Total GCP spend is capped at **₹1,000 a month**. Every model call goes to Vertex on the paid `gcp-experiments-490306`, except the avatar's Live sessions, which run on the free-trial project `agents-prototype-deploy`. Atlas is also *hosted* there (URL `atlas-759590629307.us-central1.run.app`). The trial blocks every non-Live Gemini call and ends about 2027-03-07; move Atlas back before then. The eval judge runs on the AI Studio free tier. `adk-deploy-trail` is retired (its trial credit ran out 2026-12-07).
 
 → **Tools, routes, env vars, deploy commands, eval gate, and the `[[META]]` protocol: `.claude/docs/agents.md`.**
 

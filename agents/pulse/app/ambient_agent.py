@@ -71,13 +71,13 @@ earlier. Cost is this calendar month.
    estimate (one per device and network per week), and Gaurav's own visits
    and chats are already left out. If visitors_note is present, don't
    compare visitors with last week.
-3. get_cost_summary(): month-to-date Google Cloud infrastructure spend from
-   the bill (Cloud Run, Secret Manager, Artifact Registry, Scheduler),
-   forecast, budget, top services, movers, and any Cloud Run service left
-   always on. Model spend is separate: get_visitor_stats' model_spend_usd
-   estimates this month's Gemini tokens and avatar seconds at list price, on
-   adk-deploy-trail, which runs on free credits today, so it isn't charged
-   (still worth watching: it shows what the usage would cost). Cloudflare, Resend and GitHub Pages are on free tiers.
+3. get_cost_summary(): month-to-date spend on the real bill (Gaurav_billing),
+   which now includes the Gemini models as Vertex AI alongside Cloud Run,
+   Secret Manager and Artifact Registry; forecast, budget (₹1,000 a month),
+   top services, movers, and any Cloud Run service left always on. Atlas's
+   hosting and its avatar run on a free-trial project (agents-prototype-deploy)
+   until 2027-03-07: get_visitor_stats' model_spend_usd.avatar estimates the
+   avatar at list price, but it is NOT charged and is not in the bill. Cloudflare, Resend and GitHub Pages are on free tiers.
 4. get_site_performance(): a fresh mobile Lighthouse run of the home page.
    The site's own budget: FCP under 1.5s on 4G, Lighthouse performance 90+.
 5. get_recent_changes(): what shipped to the site in the last three weeks.
