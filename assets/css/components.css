@@ -3378,6 +3378,59 @@ body[data-site-stage-open="true"] { overflow: hidden; }
     .hero-stack { padding-left: var(--space-5); padding-right: var(--space-5); }
 }
 
+/* Spec 112: phone quick links. On a phone the channels sat behind the menu,
+   so they get one visible row under the title. Desktop shows
+   them in the nav bar, so the row stays hidden there. */
+.hero-quick { display: none; }
+@media (max-width: 767px) {
+    .hero-quick {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .hero-quick-icon {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-card);
+        color: var(--ink);
+        transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+    /* Each icon's brand colour, for the one-time wave and the tap feedback. */
+    .hero-quick-icon { --q: var(--accent); --q-soft: var(--accent-soft); --q-glow: var(--accent-glow); }
+    .hero-quick-icon[aria-label="LinkedIn"] { --q: var(--brand-linkedin); --q-soft: var(--brand-linkedin-soft); --q-glow: var(--brand-linkedin-glow); }
+    .hero-quick-icon[aria-label="GitHub"] { --q: var(--brand-github); --q-soft: var(--brand-github-soft); --q-glow: var(--brand-github-glow); }
+    .hero-quick-icon[aria-label^="Instagram"] { --q: var(--brand-instagram); --q-soft: var(--brand-instagram-soft); --q-glow: var(--brand-instagram-glow); }
+    .hero-quick-icon:active,
+    .hero-quick-icon:focus-visible { color: var(--q); border-color: var(--q); background: var(--q-soft); outline: none; }
+
+    /* One pass, left to right, about a second after load: each icon lifts and
+       glows in its brand colour, then settles. It never repeats. */
+    .hero-quick-icon { animation: hero-quick-wave 700ms var(--ease-out) 1 both; animation-delay: 1000ms; }
+    .hero-quick li:nth-child(2) .hero-quick-icon { animation-delay: 1150ms; }
+    .hero-quick li:nth-child(3) .hero-quick-icon { animation-delay: 1300ms; }
+    .hero-quick li:nth-child(4) .hero-quick-icon { animation-delay: 1450ms; }
+}
+@keyframes hero-quick-wave {
+    0%, 100% { transform: none; color: var(--ink); border-color: var(--border-strong); background: var(--bg-card); box-shadow: none; }
+    40% { transform: translateY(-3px); color: var(--q); border-color: var(--q); background: var(--q-soft); box-shadow: 0 0 18px var(--q-glow); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-quick-icon { animation: none; }
+}
+/* Short phones (iPhone SE class): a slimmer row so the cert rail stays clear
+   of the bottom bar. */
+@media (max-width: 767px) and (max-height: 680px) {
+    .hero-quick-icon { width: 34px; height: 34px; }
+}
+
 /* Selected Work (spec 100) ---------------------------- */
 
 .section-work {
