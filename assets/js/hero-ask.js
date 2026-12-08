@@ -6,6 +6,9 @@
 // Labs, and clicking the bubble opens Atlas with that question already sent,
 // answered on the avatar first (spec 107; text if the face can't load).
 //   - every page load, on screen for 30 seconds, then it leaves on its own;
+//   - phones (spec 115): first screen only. The bubble floats over the page
+//     above the bottom bar, so it never starts once the visitor has scrolled
+//     and leaves as soon as they scroll, instead of covering the content;
 //   - × or opening Atlas any other way takes it down early;
 //   - hover or focus freezes it on the whole question (and holds it past the
 //     30 seconds), so the click sends exactly what was read;
@@ -84,6 +87,7 @@ export function initHeroAsk({ content = {}, getWidget }) {
             if (document.body.hasAttribute("data-agent-panel-open")) return;
             const anchor = pickAnchor();
             if (!anchor) return;
+            if (anchor.where === "bar" && pastFirstScreen()) return;
             const prompts = interleave(ai, await labsP);
             if (!prompts.length) return;
             show(anchor, prompts, getWidget);
@@ -93,6 +97,10 @@ export function initHeroAsk({ content = {}, getWidget }) {
     launch();
     addEventListener("pageshow", (e) => { if (e.persisted) launch(); });
 }
+
+// Phones: how far the visitor may scroll before the floating bubble goes.
+// A quarter screen: a nudge, not a "you scrolled to the bottom" rule.
+const pastFirstScreen = () => window.scrollY > window.innerHeight * 0.25;
 
 function show(anchor, prompts, getWidget) {
     const host = anchor.el.parentElement;
@@ -144,6 +152,7 @@ function show(anchor, prompts, getWidget) {
         clearTimeout(timer);
         clearTimeout(lifeTimer);
         mo.disconnect();
+        removeEventListener("scroll", onScroll);
         bubble.classList.remove("is-shown");
         bubble.classList.add("is-leaving");
         setTimeout(() => bubble.remove(), REDUCE_MOTION ? 0 : 320);
@@ -206,6 +215,10 @@ function show(anchor, prompts, getWidget) {
         if (document.body.hasAttribute("data-agent-panel-open")) leave();
     });
     mo.observe(document.body, { attributes: true, attributeFilter: ["data-agent-panel-open"] });
+
+    // Phones: it floats over the content, so the first real scroll ends it.
+    function onScroll() { if (pastFirstScreen()) leave(); }
+    if (anchor.where === "bar") addEventListener("scroll", onScroll, { passive: true });
 
     const lifeTimer = setTimeout(() => {
         expired = true;

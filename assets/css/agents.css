@@ -831,7 +831,9 @@
 
 .agents-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    /* minmax(0, …): a plain 1fr can't shrink below a card's widest content,
+       which pushed cards to 398px on a 375px phone (spec 115). */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 32px;
     opacity: 0;
 }
@@ -842,7 +844,7 @@
 
 @media (max-width: 767px) {
     .agents-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 24px;
     }
 }

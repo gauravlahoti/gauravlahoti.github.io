@@ -2612,6 +2612,11 @@ body[data-agent-panel-open="true"] .cursor { display: none; }
 @media (max-width: 767px) {
     .hero-links { justify-content: center; }
 }
+/* Spec 115: phones get the resume as a third hero link (the hero buttons are
+   hidden there). Desktop already shows the "View resume" button. */
+@media (min-width: 768px) {
+    .hero-resume-link { display: none; }
+}
 .hero-agents-link.is-shown:hover,
 .hero-agents-link.is-shown:focus-visible {
     opacity: 1;
