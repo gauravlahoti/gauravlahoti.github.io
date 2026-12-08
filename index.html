@@ -47,7 +47,7 @@
          transition guard and scroll reset behave the same. -->
     <link rel="stylesheet" href="assets/css/base.css?v=412">
     <link rel="stylesheet" href="assets/css/layout.css?v=428">
-    <link rel="stylesheet" href="assets/css/components.css?v=476">
+    <link rel="stylesheet" href="assets/css/components.css?v=477">
     <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The questions counter and the post chips call this backend a moment after boot. Opening
          the connection now (DNS, TCP, TLS) takes that round trip off a first-time visitor's wait.
@@ -347,9 +347,9 @@
 
                     <div class="hero-links">
                         <a href="/live-agents/" class="hero-agents-link is-shown" data-page-link>See agents in production →</a>
-                        <a class="hero-agents-link is-shown" data-bind-href="profile.links.topmate" href="https://topmate.io/gaurav_lahoti25" target="_blank" rel="noopener noreferrer">Book a 1:1 session →</a>
+                        <a class="hero-agents-link is-shown" data-bind-href="profile.links.topmate" href="https://topmate.io/gaurav_lahoti25" target="_blank" rel="noopener noreferrer" aria-label="Book a 1:1 session">Book a 1:1<span class="hero-link-long"> session</span> →</a>
                         <!-- Spec 115: phones only. Desktop has the "View resume" button below. -->
-                        <a class="hero-agents-link hero-resume-link is-shown" href="/resume.pdf" target="_blank" rel="noopener noreferrer">View resume →</a>
+                        <a class="hero-agents-link hero-resume-link is-shown" href="/resume.pdf" target="_blank" rel="noopener noreferrer" aria-label="View resume (PDF)">Resume →</a>
                     </div>
 
                     <div class="hero-cta-group">
