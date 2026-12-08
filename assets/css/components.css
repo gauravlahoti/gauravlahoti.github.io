@@ -2617,6 +2617,14 @@ body[data-agent-panel-open="true"] .cursor { display: none; }
 @media (min-width: 768px) {
     .hero-resume-link { display: none; }
 }
+/* Phones: short labels, so "Book a 1:1 →  Resume →" is always narrower than
+   "See agents in production →" above it and stays on one line even with a
+   larger system text size (Android text scaling broke the longer labels). */
+@media (max-width: 767px) {
+    .hero-link-long { display: none; }
+    /* The agents link takes its own line; the two short links pair below it. */
+    .hero-links > a:first-child { flex-basis: 100%; text-align: center; }
+}
 .hero-agents-link.is-shown:hover,
 .hero-agents-link.is-shown:focus-visible {
     opacity: 1;
