@@ -7,7 +7,7 @@ This site is built to be read by agents as well as people. It registers WebMCP t
 ## Work
 
 - [Selected Work](https://gauravlahoti.dev/selected-work/): three enterprise AI systems, each told as use case, solution and efficiency gained. A self-service assistant, touchless invoice processing, and a self-learning agent team for cloud errors.
-- [Live Agents](https://gauravlahoti.dev/live-agents/): agents running in production. Atlas (chat), Pulse (a scheduled ambient agent), ErrorLens, Agentic RAG, Agentic Harness and Switchboard (a fast System 1 model and a slow System 2 model splitting an IT service desk).
+- [Live Agents](https://gauravlahoti.dev/live-agents/): deployed agents, each open to try. Atlas (chat) and Pulse (a scheduled ambient agent) run this site day to day. ErrorLens, Agentic RAG, Agentic Harness and Switchboard (a fast System 1 model and a slow System 2 model splitting an IT service desk) apply the same architecture to enterprise problems.
 
 ## AI Lab: interactive explainers
 
