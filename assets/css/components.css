@@ -935,8 +935,42 @@
     outline: none;
 }
 
+/* Spec 114: compact by default. One card per firm; earlier roles collapse to
+   the .trail-earlier line, and .trail-toggle opens the full timeline. */
+#career[data-compact] .role-tile.is-earlier { display: none; }
+#career:not([data-compact]) .trail-earlier { display: none; }
+.trail-earlier {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    line-height: 1.5;
+}
+.trail-toggle {
+    grid-column: 2;
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--space-12);
+    padding: 0 var(--space-5);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.trail-toggle:hover,
+.trail-toggle:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    outline: none;
+}
+
 @media (max-width: 768px) {
     .section-trajectory { padding-top: var(--space-12); padding-bottom: var(--space-16); }
+    .trail-toggle { grid-column: 1; margin-left: 40px; }
     .trail-grid { grid-template-columns: 1fr; gap: var(--space-6); }
     .trail-rail { display: none; }
     .trail-companies { gap: var(--space-12); padding-left: 40px; position: relative; }
@@ -2591,32 +2625,8 @@ body[data-agent-panel-open="true"] .cursor { display: none; }
 /* Hidden by default on desktop. Each block below opts elements back in
    for ≤767px viewports only — desktop remains untouched. */
 
-/* Mobile-only skills honeycomb section — placed after the hero so it's
-   revealed on scroll, below the cert rail. Hidden on desktop. */
-.mobile-skills { display: none; }
-
 .hero-mobile-actions { display: none; }
 .mobile-bottombar { display: none; }
-
-/* Standalone skills honeycomb — shown only on phones/small tablets (≤900px)
-   where the in-hero panel is not shown. At 901px+ the dead-zone fix in
-   layout.css brings the panel back into the hero, so this section is hidden. */
-@media (max-width: 900px) {
-    .mobile-skills {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: var(--space-12) var(--space-4) var(--space-16);
-        background: var(--bg);
-    }
-    .mobile-skills .hero-hex-panel {
-        --hex-w: 86px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        position: static;
-    }
-}
 
 @media (max-width: 767px) {
     /* Hide the entire hero CTA group on mobile — the persistent bottom-bar
@@ -2799,40 +2809,8 @@ body[data-agent-panel-open="true"] .cursor { display: none; }
         .cap-axis-mobile-toggle-arrow { transition: none; }
     }
 
-    /* Trajectory — collapse companies behind <details> on mobile. The
-       <details>/<summary> wrappers are inserted in main.js after trajectory
-       init; the .company-header is moved inside <summary>. */
-    .trail-company[data-mobile-collapsible] > details > summary {
-        list-style: none;
-        cursor: pointer;
-        min-height: 44px;
-        padding: var(--space-3) 0;
-        position: relative;
-    }
-    .trail-company[data-mobile-collapsible] > details > summary::-webkit-details-marker {
-        display: none;
-    }
-    .trail-company[data-mobile-collapsible] > details > summary .company-header {
-        margin: 0;
-    }
-    .trail-company-summary-arrow {
-        position: absolute;
-        right: var(--space-2);
-        top: 50%;
-        transform: translateY(-50%);
-        font-family: var(--font-mono);
-        color: var(--ink-muted);
-        transition: transform var(--dur-fast) var(--ease-out);
-        pointer-events: none;
-    }
-    .trail-company[data-mobile-collapsible] > details[open] .trail-company-summary-arrow {
-        transform: translateY(-50%) rotate(90deg);
-    }
     /* Hide the rail decoration entirely on mobile — nothing to measure. */
     .trail-rail { display: none; }
-    @media (prefers-reduced-motion: reduce) {
-        .trail-company-summary-arrow { transition: none; }
-    }
 }
 
 /* ============================================================
@@ -3075,7 +3053,9 @@ body[data-agent-panel-open="true"] .cursor { display: none; }
 /* Icon wrapper — sized relative to hex width so it scales with --hex-w */
 .skills-hex-icon-wrap {
     width: calc(var(--hex-w) * 0.52);
-    height: calc(var(--hex-w) * 0.42);
+    /* Spec 114: a touch shorter (was 0.42) so the larger label sits higher,
+       where the hexagon is wide enough to hold it. */
+    height: calc(var(--hex-w) * 0.36);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3094,13 +3074,16 @@ body[data-agent-panel-open="true"] .cursor { display: none; }
 
 /* Skill name label */
 .skills-hex-label {
-    font-family: var(--font-mono);
-    font-size: 0.52rem;
+    /* Spec 114: was 0.52rem mono (about 8px), too small to read. 12px sans
+       is narrow enough that "LangGraph" fits inside the hexagon's clip. */
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: var(--text-xs);
     color: var(--ink-muted);
-    letter-spacing: 0.04em;
+    letter-spacing: -0.01em;
     text-align: center;
     line-height: 1.1;
-    max-width: calc(var(--hex-w) * 0.5);
+    max-width: calc(var(--hex-w) * 0.82);
     position: relative;
     z-index: 1;
     transition: color var(--dur-fast) var(--ease-out);
@@ -3431,7 +3414,14 @@ body[data-site-stage-open="true"] { overflow: hidden; }
    of the bottom bar. */
 @media (max-width: 767px) and (max-height: 680px) {
     .hero-quick-icon { width: 34px; height: 34px; }
+    .hero-quick { gap: var(--space-3); }
 }
+/* Spec 114: every quick icon taps as 44×44 even when it draws smaller. */
+@media (max-width: 767px) {
+    .hero-quick-icon { position: relative; }
+    .hero-quick-icon::after { content: ""; position: absolute; inset: min(0px, calc((var(--tap-min) - 100%) / -2)); }
+}
+
 
 /* Selected Work (spec 100) ---------------------------- */
 

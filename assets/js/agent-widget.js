@@ -1096,16 +1096,14 @@ export function initAgentWidget(root, profile, pageSessionId) {
 
     const SPEAKER_PREF_KEY = "atlas.speakReplies";
 
-    // Voice is the default. A visitor who never touches the toggle gets spoken
-    // replies, because the feature is the point of the widget and burying it
-    // behind an unlabelled icon meant almost nobody found it.
+    // Spec 114: Text is the default. Voice was the default (spec 49), but a
+    // recruiter in an open office could have answers read aloud before they
+    // knew it would happen. The labelled Text / Voice / Avatar switch in the
+    // header (spec 67) keeps Voice one tap away, and a visitor who picks it
+    // keeps it: only an explicit stored "1" turns speech on.
     //
-    // "On by default" still does not mean "audio with no warning": the first
-    // time a reply would ever be spoken, sendMessage() shows the consent card,
-    // whose "Not now" mutes the turn already in flight. Consent is asked once,
-    // then remembered, so this costs a returning visitor nothing. (The card
-    // no longer pre-emptively silences turn one — it is shown alongside it.)
-    const SPEAK_DEFAULT_ON = true;
+    // The consent card (sendMessage) still guards the first spoken reply.
+    const SPEAK_DEFAULT_ON = false;
 
     // Note this is only ever *applied* inside a click — see toggleSpeaker() and
     // openPanel(). Browsers require a user gesture before audio may play, so

@@ -14,6 +14,15 @@ const FLYOUT_LIMIT = 3;
 // Compact formatter for engagement counts: 1234 → "1.2K"
 const _compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
+// Spec 114: engagement chips only where they help. Small counts ("♥ 19")
+// undersell the writing, so a post shows its chips only once its reactions
+// reach this bar. On 2026-12-09 that was the top 5 of 20 posts.
+export const METRICS_MIN_REACTIONS = 50;
+export function showsMetrics(metrics) {
+    const r = metrics && metrics.reactions;
+    return typeof r === "number" && Number.isFinite(r) && r >= METRICS_MIN_REACTIONS;
+}
+
 let postsPromise = null;
 let metricsPromise = null;
 
@@ -489,6 +498,7 @@ function applyMetrics(rows, metricsMap) {
 
 function renderMetrics(metrics) {
     if (!metrics || typeof metrics !== "object") return null;
+    if (!showsMetrics(metrics)) return null;
     const defs = [
         { key: "reactions", glyph: "♥", label: "reactions" },
         { key: "comments",  glyph: "💬", label: "comments"  },

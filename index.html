@@ -46,8 +46,8 @@
          before first paint (paint waits for the stylesheets anyway), so the page
          transition guard and scroll reset behave the same. -->
     <link rel="stylesheet" href="assets/css/base.css?v=412">
-    <link rel="stylesheet" href="assets/css/layout.css?v=426">
-    <link rel="stylesheet" href="assets/css/components.css?v=474">
+    <link rel="stylesheet" href="assets/css/layout.css?v=427">
+    <link rel="stylesheet" href="assets/css/components.css?v=475">
     <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The questions counter and the post chips call this backend a moment after boot. Opening
          the connection now (DNS, TCP, TLS) takes that round trip off a first-time visitor's wait.
@@ -65,7 +65,7 @@
          downloading, instead of when the parser reaches the end of <body>. Its
          ?v= must match the <script type="module"> tag below; /publish bumps every
          ?v=N in this file together, so they stay in step. -->
-    <link rel="modulepreload" href="assets/js/main.js?v=433">
+    <link rel="modulepreload" href="assets/js/main.js?v=434">
     <!-- Warm announcement.css in parallel with announcement.json. announcement.js
          still injects the stylesheet itself, but now it is already in cache, so
          the bar no longer waits for a second round trip. Keep ?v= equal to the
@@ -403,11 +403,14 @@
             </div>
         </section>
 
-        <!-- Mobile-only skills honeycomb — desktop uses the panel inside the hero.
-             JS routes to this container on ≤767px viewports. -->
-        <div class="mobile-skills" aria-label="Core skills">
-            <div class="hero-hex-panel" data-mobile-skills-root></div>
-        </div>
+        <section id="work" class="section section-work" aria-label="Selected work">
+            <header class="work-header" data-reveal>
+                <p class="work-eyebrow">// shipped.systems()</p>
+                <h2 class="work-title">Selected work.</h2>
+            </header>
+            <div class="work-teaser" data-work-teaser-root></div>
+            <a class="work-teaser-cta" href="/selected-work/" data-page-link>See the case studies <span aria-hidden="true">→</span></a>
+        </section>
 
         <section id="career" class="section section-trajectory" aria-label="Career trajectory">
             <header class="trail-header">
@@ -446,17 +449,8 @@
                     </svg>
                     <ol class="trail-stations" data-trail-stations></ol>
                 </aside>
-                <ol class="trail-companies" data-trajectory-root></ol>
+                <ol class="trail-companies" id="trail-companies" data-trajectory-root></ol>
             </div>
-        </section>
-
-        <section id="work" class="section section-work" aria-label="Selected work">
-            <header class="work-header" data-reveal>
-                <p class="work-eyebrow">// shipped.systems()</p>
-                <h2 class="work-title">Selected work.</h2>
-            </header>
-            <div class="work-teaser" data-work-teaser-root></div>
-            <a class="work-teaser-cta" href="/selected-work/" data-page-link>See the case studies <span aria-hidden="true">→</span></a>
         </section>
 
         <section id="about" class="section section-capabilities" aria-label="Capabilities">
@@ -515,7 +509,7 @@
          the FAB and slide-in panel; lazy-loaded via requestIdleCallback. -->
     <div id="agent-root"></div>
 
-    <script type="module" src="assets/js/main.js?v=433"></script>
+    <script type="module" src="assets/js/main.js?v=434"></script>
 <script type="module" src="/assets/js/announcement.js?v=9"></script>
 </body>
 </html>
