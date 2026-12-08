@@ -46,8 +46,8 @@
          before first paint (paint waits for the stylesheets anyway), so the page
          transition guard and scroll reset behave the same. -->
     <link rel="stylesheet" href="assets/css/base.css?v=412">
-    <link rel="stylesheet" href="assets/css/layout.css?v=427">
-    <link rel="stylesheet" href="assets/css/components.css?v=475">
+    <link rel="stylesheet" href="assets/css/layout.css?v=428">
+    <link rel="stylesheet" href="assets/css/components.css?v=476">
     <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
     <!-- The questions counter and the post chips call this backend a moment after boot. Opening
          the connection now (DNS, TCP, TLS) takes that round trip off a first-time visitor's wait.
@@ -65,7 +65,7 @@
          downloading, instead of when the parser reaches the end of <body>. Its
          ?v= must match the <script type="module"> tag below; /publish bumps every
          ?v=N in this file together, so they stay in step. -->
-    <link rel="modulepreload" href="assets/js/main.js?v=435">
+    <link rel="modulepreload" href="assets/js/main.js?v=436">
     <!-- Warm announcement.css in parallel with announcement.json. announcement.js
          still injects the stylesheet itself, but now it is already in cache, so
          the bar no longer waits for a second round trip. Keep ?v= equal to the
@@ -348,6 +348,8 @@
                     <div class="hero-links">
                         <a href="/live-agents/" class="hero-agents-link is-shown" data-page-link>See agents in production →</a>
                         <a class="hero-agents-link is-shown" data-bind-href="profile.links.topmate" href="https://topmate.io/gaurav_lahoti25" target="_blank" rel="noopener noreferrer">Book a 1:1 session →</a>
+                        <!-- Spec 115: phones only. Desktop has the "View resume" button below. -->
+                        <a class="hero-agents-link hero-resume-link is-shown" href="/resume.pdf" target="_blank" rel="noopener noreferrer">View resume →</a>
                     </div>
 
                     <div class="hero-cta-group">
@@ -509,7 +511,7 @@
          the FAB and slide-in panel; lazy-loaded via requestIdleCallback. -->
     <div id="agent-root"></div>
 
-    <script type="module" src="assets/js/main.js?v=435"></script>
+    <script type="module" src="assets/js/main.js?v=436"></script>
 <script type="module" src="/assets/js/announcement.js?v=9"></script>
 </body>
 </html>

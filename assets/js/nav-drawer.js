@@ -63,7 +63,7 @@ export function initNavDrawer() {
     });
 
     // Auto-close if the viewport widens to desktop while the drawer is open.
-    const mql = matchMedia("(min-width: 721px)");
+    const mql = matchMedia("(min-width: 1024px)"); // matches layout.css (spec 115)
     const onChange = (e) => {
         if (e.matches && drawer.classList.contains("is-open")) close();
     };

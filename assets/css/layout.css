@@ -108,6 +108,7 @@ body.is-scrolling .nav-inner {
 .nav-links a {
     display: inline-flex;
     align-items: center;
+    white-space: nowrap; /* spec 115: never break "Selected Work" onto two lines */
     color: var(--ink-muted);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
@@ -379,8 +380,17 @@ body.is-nav-drawer-open {
     overflow: hidden;
 }
 
-@media (max-width: 720px) {
-    /* Mobile: hide the inline nav contents — everything moves into the
+/* Spec 115: small laptops and tablets held sideways. The links wrapped at
+   1024px, so the channel icons give way below 1100px (they stay in the
+   footer and in the drawer). */
+@media (max-width: 1100px) {
+    .nav-channels { display: none; }
+}
+
+/* Below 1024px even the links alone don't fit, so the ☰ drawer takes over
+   (was ≤720px; tablets in portrait used to get a wrapped, overflowing nav). */
+@media (max-width: 1023px) {
+    /* Hide the inline nav contents — everything moves into the
        drawer. Show just brand on the left + hamburger on the right. */
     .nav-links,
     .nav-actions { display: none; }
