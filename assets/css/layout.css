@@ -202,6 +202,11 @@ body.is-scrolling .nav-inner {
     filter: drop-shadow(0 0 6px var(--channel-glow));
 }
 .nav-channel:active { transform: translateY(0); }
+/* Spec 114: on touch screens (tablets show the nav channels) each icon
+   taps as 44×44. Mouse users keep the tighter 32px row. */
+@media (pointer: coarse) {
+    .nav-channel { width: var(--tap-min); height: var(--tap-min); }
+}
 @media (prefers-reduced-motion: reduce) {
     .nav-channel:hover, .nav-channel:focus-visible { transform: none; }
     .nav-channel:hover svg, .nav-channel:focus-visible svg { transform: none; filter: none; }
@@ -842,7 +847,8 @@ main { padding-top: 0; }
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-6);
+    /* No row gap: each link already stands 44px tall (spec 114). */
+    gap: 0 var(--space-6);
     align-items: center;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -852,6 +858,10 @@ main { padding-top: 0; }
 .footer-copy { margin-right: auto; }
 
 .footer-link {
+    /* Spec 114: a full touch target without looking any bigger. */
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
     color: var(--ink-muted);
     transition: color var(--dur-fast) var(--ease-out);
 }

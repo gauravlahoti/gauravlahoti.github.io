@@ -168,10 +168,10 @@ test("multi-agent card: the use case covers tacit knowledge and solved errors, t
 
 // ── Page wiring and stack ────────────────────────────────────────────────
 
-test("home page keeps a compact teaser between Career and About that links to the full page", () => {
+test("home page puts the compact teaser straight after the hero, before Career (spec 114)", () => {
   const html = read("index.html");
   const at = (id) => html.indexOf(`<section id="${id}"`);
-  assert.ok(at("career") < at("work") && at("work") < at("about"));
+  assert.ok(at("top") < at("work") && at("work") < at("career") && at("career") < at("about"));
   assert.match(html, /data-work-teaser-root/);
   assert.doesNotMatch(html, /data-work-root/, "the full cards live on /selected-work/");
   assert.match(html, /class="work-teaser-cta" href="\/selected-work\/" data-page-link/);

@@ -34,7 +34,7 @@ function isChrome() {
 // Append `?v=ASSET_VERSION` to dynamic imports so a cache-bust on the entry
 // script also invalidates lazy-loaded modules. Bump together with the
 // ?v=N query strings on <link>/<script> in index.html.
-const ASSET_VERSION = "433";
+const ASSET_VERSION = "434";
 const v = (path) => `${path}?v=${ASSET_VERSION}`;
 
 function uuidv4() {
@@ -466,8 +466,6 @@ function initTrajectoryWhenVisible(profile) {
                 const { initTrajectory } = await import(v("./trajectory.js"));
                 const inst = initTrajectory(root, profile);
                 window.__trajectory = inst;
-                // Spec 22: collapse companies behind <details> on mobile.
-                if (isNarrow) setupTrajectoryMobileCollapse(root);
             } catch (err) {
                 console.warn("[trajectory] failed to init", err);
             }
@@ -498,13 +496,11 @@ function initLazySection(selector, modulePath, exportName) {
 }
 
 function initSkillsHexWhenVisible() {
-    // The in-hero panel only renders at ≥1440px (see layout.css). Below that —
-    // including the 768–1439px range Windows display scaling lands in — the
-    // honeycomb lives in the standalone .mobile-skills section, so mount there.
-    const inHero = matchMedia("(min-width: 901px)").matches;
-    const root = inHero
-        ? document.querySelector('[data-skills-root]')
-        : document.querySelector('[data-mobile-skills-root]');
+    // Spec 114: the honeycomb lives only in the hero panel (≥901px). Below
+    // that it took a full screen on phones without adding much, so phones
+    // show no skills block and skip downloading skills-hex.js.
+    if (!matchMedia("(min-width: 901px)").matches) return;
+    const root = document.querySelector('[data-skills-root]');
     if (!root) return;
     import(v("./skills-hex.js"))
         .then(({ initSkillsHex }) => initSkillsHex(root, { instant: true }))
@@ -956,37 +952,4 @@ function setupScrollAwareBottombar() {
         });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-}
-
-function setupTrajectoryMobileCollapse(root) {
-    const companies = root.querySelectorAll(".trail-company");
-    if (!companies.length) return;
-    companies.forEach((company, idx) => {
-        if (company.hasAttribute("data-mobile-collapsible")) return;
-
-        const header = company.querySelector(".company-header");
-        const roleList = company.querySelector(".role-list");
-        if (!header || !roleList) return;
-
-        const details = document.createElement("details");
-        // First company opens by default so the section isn't fully blank.
-        if (idx === 0) details.open = true;
-
-        const summary = document.createElement("summary");
-        summary.appendChild(header);
-        const arrow = document.createElement("span");
-        arrow.className = "trail-company-summary-arrow";
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "›";
-        summary.appendChild(arrow);
-
-        details.appendChild(summary);
-        details.appendChild(roleList);
-        company.appendChild(details);
-        company.setAttribute("data-mobile-collapsible", "true");
-
-        details.addEventListener("toggle", () => {
-            window.dispatchEvent(new CustomEvent("portfolio:trajectory-remeasure"));
-        });
-    });
 }

@@ -28,6 +28,40 @@ export function initTrajectory(root, profile) {
     const companyEls = companies.map(co => renderCompany(co));
     companyEls.forEach(({ li }) => root.appendChild(li));
 
+    /* ---------- spec 114: compact by default ----------
+       One card per firm (the latest role), earlier roles named on one line
+       under it. The toggle after the list opens the full timeline. */
+
+    const section = root.closest("#career");
+    const earlierTiles = companyEls.flatMap(({ roleEls }) => roleEls.filter(r => r.classList.contains("is-earlier")));
+    const totalRoles = companyEls.reduce((n, { roleEls }) => n + roleEls.length, 0);
+    let toggleBtn = null;
+    if (section && earlierTiles.length) {
+        section.setAttribute("data-compact", "");
+        toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "trail-toggle";
+        toggleBtn.setAttribute("aria-controls", root.id || "");
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.textContent = `Show all ${totalRoles} roles`;
+        toggleBtn.addEventListener("click", () => setCompact(!section.hasAttribute("data-compact")));
+        root.after(toggleBtn);
+    }
+
+    function setCompact(compact) {
+        if (!section || !toggleBtn) return;
+        section.toggleAttribute("data-compact", compact);
+        toggleBtn.setAttribute("aria-expanded", String(!compact));
+        toggleBtn.textContent = compact ? `Show all ${totalRoles} roles` : "Show fewer roles";
+        if (!compact && gsap && !reduceMotion) {
+            gsap.fromTo(earlierTiles, { opacity: 0, y: 16 }, {
+                opacity: 1, y: 0, duration: 0.45, stagger: 0.05, ease: "power3.out",
+                clearProps: "opacity,transform",
+            });
+        }
+        window.dispatchEvent(new CustomEvent("portfolio:trajectory-remeasure"));
+    }
+
     /* ---------- build station list (one per company) ---------- */
 
     const stationsRoot = document.querySelector("[data-trail-stations]");
@@ -108,10 +142,11 @@ export function initTrajectory(root, profile) {
 
         // Tile reveal for company headers + role tiles.
         const revealTargets = [];
-        companyEls.forEach(({ li, header, roleEls }) => {
-            revealTargets.push(header, ...roleEls);
+        companyEls.forEach(({ header, roleEls }) => {
+            const shown = roleEls.filter(r => !r.classList.contains("is-earlier"));
+            revealTargets.push(header, ...shown);
             // initial state
-            gsap.set([header, ...roleEls], { opacity: 0, y: 16 });
+            gsap.set([header, ...shown], { opacity: 0, y: 16 });
         });
         const batch = ScrollTrigger.batch(revealTargets, {
             start: "top 85%",
@@ -164,9 +199,10 @@ export function initTrajectory(root, profile) {
 
         // Tile reveal
         const revealTargets = [];
-        companyEls.forEach(({ li, header, roleEls }) => {
-            revealTargets.push(header, ...roleEls);
-            gsap.set([header, ...roleEls], { opacity: 0, y: 16 });
+        companyEls.forEach(({ header, roleEls }) => {
+            const shown = roleEls.filter(r => !r.classList.contains("is-earlier"));
+            revealTargets.push(header, ...shown);
+            gsap.set([header, ...shown], { opacity: 0, y: 16 });
         });
         const batch = ScrollTrigger.batch(revealTargets, {
             start: "top 85%",
@@ -235,6 +271,7 @@ export function initTrajectory(root, profile) {
     function highlightSkill(label) {
         const tile = findRoleByLabel(label);
         if (!tile) return;
+        if (tile.classList.contains("is-earlier") && section?.hasAttribute("data-compact")) setCompact(false);
         const lenis = window.__lenis;
         if (lenis && typeof lenis.scrollTo === "function") {
             lenis.scrollTo(tile, { offset: -96, duration: 1.1 });
@@ -277,6 +314,8 @@ export function initTrajectory(root, profile) {
             document.removeEventListener("portfolio:highlight-skill", onSkillHighlight);
             window.removeEventListener("portfolio:trajectory-remeasure", onExternalRemeasure);
             if (stationsRoot) stationsRoot.replaceChildren();
+            if (toggleBtn) toggleBtn.remove();
+            if (section) section.removeAttribute("data-compact");
             root.replaceChildren();
         },
         highlightSkill,
@@ -328,8 +367,20 @@ function renderCompany(co) {
     const roleListEl = document.createElement("ol");
     roleListEl.className = "role-list";
     // Most-recent role first within each company.
-    const roleEls = [...(co.roles || [])].reverse().map(r => renderRole(r));
-    roleEls.forEach(el => roleListEl.appendChild(el));
+    const roles = [...(co.roles || [])].reverse();
+    const roleEls = roles.map(r => renderRole(r));
+    roleEls.forEach((el, i) => {
+        if (i > 0) el.classList.add("is-earlier");
+        roleListEl.appendChild(el);
+    });
+    // Spec 114: in compact mode the earlier roles collapse to this one line.
+    if (roles.length > 1) {
+        const earlier = document.createElement("li");
+        earlier.className = "trail-earlier";
+        earlier.textContent = "Earlier: " + roles.slice(1)
+            .map(r => `${r.title} (${yearSpan(r.start, r.end)})`).join(" · ");
+        roleListEl.appendChild(earlier);
+    }
 
     li.appendChild(header);
     li.appendChild(roleListEl);
@@ -373,6 +424,12 @@ function renderRole(r) {
         });
     }
     return tile;
+}
+
+function yearSpan(start, end) {
+    const a = (start || "").slice(0, 4);
+    const b = end ? end.slice(0, 4) : "now";
+    return a === b ? a : `${a}–${b}`;
 }
 
 function getStartYear(co) {
