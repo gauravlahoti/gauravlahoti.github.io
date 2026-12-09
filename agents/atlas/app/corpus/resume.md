@@ -1,7 +1,7 @@
 # Gaurav Lahoti — Senior Cloud & AI-Native Architect
 
 **Location:** Gurugram, India
-**Email:** gaurav.lahoti25@gmail.com
+**Email:** mail@gauravlahoti.dev
 **LinkedIn:** https://www.linkedin.com/in/glahoti/
 **GitHub:** https://github.com/gauravlahoti
 **Topmate (advisory):** https://topmate.io/gaurav_lahoti25

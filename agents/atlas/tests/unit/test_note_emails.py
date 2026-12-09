@@ -155,7 +155,7 @@ def test_two_emails_and_nobody_is_ccd(flow):
     (briefing,), (receipt,) = (c.args for c in flow.call_args_list)
     assert briefing["to"] == ["gaurav@example.com"] and briefing["replyTo"] == ["jane@example.com"]
     assert receipt["to"] == ["jane@example.com"]
-    assert receipt["bcc"] == ["gaurav@example.com"] and receipt["replyTo"] == ["gaurav@example.com"]
+    assert receipt["bcc"] == ["gaurav@example.com"] and receipt["replyTo"] == ["mail@gauravlahoti.dev"]
     assert "cc" not in briefing and "cc" not in receipt and "bcc" not in briefing
     assert "Reply and offer a time." in briefing["html"]
     assert "Reply and offer a time." not in receipt["html"]

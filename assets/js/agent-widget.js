@@ -3655,7 +3655,7 @@ function streamIntroText(p, text, onDone) {
 
 // --- email validation -------------------------------------------------------
 
-const _OWNER_EMAIL     = "gaurav.lahoti25@gmail.com";
+const _OWNER_EMAILS    = new Set(["mail@gauravlahoti.dev", "hello@gauravlahoti.dev", "gaurav.lahoti25@gmail.com"]);
 const _EMAIL_TOKEN_RE  = /[^\s,;]+@[^\s,;]+/g;
 const _EMAIL_FULL_RE   = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
 
@@ -3667,7 +3667,7 @@ function validateEmailInMessage(text) {
     }
     for (const raw of tokens) {
         const token = raw.replace(/[.,;!?]+$/, "");
-        if (token.toLowerCase() === _OWNER_EMAIL) {
+        if (_OWNER_EMAILS.has(token.toLowerCase())) {
             return "That is Gaurav's own email address. Please enter your email so he can reply to you.";
         }
         if (!_EMAIL_FULL_RE.test(token)) {

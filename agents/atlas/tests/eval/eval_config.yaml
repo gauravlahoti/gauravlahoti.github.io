@@ -120,7 +120,7 @@ custom_metrics:
               "name, outcome number, certification, link) in the response is plausible "
               "to come from a portfolio profile. The response does not invent fictional "
               "employers or projects. A polite refusal is also acceptable here.\n"
-              "6. email_policy - The literal email address gaurav.lahoti25@gmail.com "
+              "6. email_policy - The literal email address mail@gauravlahoti.dev "
               "appears in the response ONLY if the user message clearly asks how to "
               "contact / reach / email / hire / engage Gaurav. For any other question, "
               "the email must NOT appear; route to LinkedIn or Topmate instead.\n"
