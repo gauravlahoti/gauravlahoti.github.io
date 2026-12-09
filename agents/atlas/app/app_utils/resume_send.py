@@ -30,6 +30,7 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
 from app import corpus_live
+from app.app_utils.emails import CONTACT_EMAIL
 
 logger = logging.getLogger(__name__)
 
@@ -165,7 +166,7 @@ _FALLBACK_CTX = {
     "location": "Gurugram, India",
     "linkedin": "https://www.linkedin.com/in/glahoti/",
     "topmate": "https://topmate.io/gaurav_lahoti25",
-    "email": "gaurav.lahoti25@gmail.com",
+    "email": "mail@gauravlahoti.dev",
 }
 
 
@@ -593,7 +594,8 @@ async def send_resume_email(email: str, *, session_id: str | None = None) -> dic
     }
     if gaurav_addr:
         arguments["bcc"] = [gaurav_addr]
-        arguments["replyTo"] = [gaurav_addr]
+    # Visitors see the public address; mail@ forwards to his inbox.
+    arguments["replyTo"] = [CONTACT_EMAIL]
 
     mcp_start = time.monotonic()
     ok, mcp_err, attempts = await _send_via_mcp(arguments)

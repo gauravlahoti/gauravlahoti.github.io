@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import re
 
-CONTACT_EMAIL = "gaurav.lahoti25@gmail.com"
+CONTACT_EMAIL = "mail@gauravlahoti.dev"
 NO_CONTACT_REPLACEMENT = "his LinkedIn"
 
 _EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")

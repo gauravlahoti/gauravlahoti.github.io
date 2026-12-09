@@ -46,7 +46,11 @@ from google.genai import types
 # Email lives in profile.json under links.email; we hardcode the redaction
 # pattern here rather than importing the corpus loader to keep this module
 # zero-dep on tools.py.
-_EMAIL_RE = re.compile(r"\bgaurav\.lahoti25@gmail\.com\b", re.IGNORECASE)
+# Covers the public address and the personal Gmail it replaced (2026-12-10),
+# so an older cached profile can never leak the personal one.
+_EMAIL_RE = re.compile(
+    r"\b(?:mail@gauravlahoti\.dev|gaurav\.lahoti25@gmail\.com)\b", re.IGNORECASE
+)
 
 _INJECTION_RE = re.compile(
     r"ignore (?:previous|all|prior) instructions"

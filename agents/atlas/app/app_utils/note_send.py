@@ -35,6 +35,7 @@ from typing import Any
 import httpx
 
 from app import corpus_live
+from app.app_utils.emails import CONTACT_EMAIL
 from app.app_utils.conversation import plain_turns
 from app.app_utils.note_brief import build_allowlist, brief_note
 from app.app_utils.note_emails import (
@@ -259,7 +260,7 @@ async def send_note_email(
         "from":    sender,
         "to":      [visitor_clean],
         "bcc":     [to_addr],
-        "replyTo": [to_addr],
+        "replyTo": [CONTACT_EMAIL],  # public address; forwards to his inbox
         "subject": RECEIPT_SUBJECT,
         "html":    receipt_html(note),
         "text":    receipt_text(note),
