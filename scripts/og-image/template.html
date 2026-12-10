@@ -3,184 +3,207 @@
   Open Graph card template for gauravlahoti.dev (1200x630).
   Rendered to assets/img/og-image.jpg by scripts/og-image/render.sh.
   Design tokens mirror assets/css/base.css. Edit copy here, then re-render.
-  {{PORTRAIT}} and {{BADGE:<slug>}} are replaced with base64 data URIs at
-  render time (slugs match assets/img/badges/<slug>.png).
+  {{PORTRAIT}} is replaced with a base64 data URI at render time.
 
-  v4: the card has to sell the click at LinkedIn's ~400px thumbnail, where
-  anything under ~28px turns to mush. So: no small grey tagline, a proof row
-  of three big numbers, and the cert badges as a colour strip under the photo.
-  Keep the numbers in step with content/profile.json (certifications,
-  careerStart) and content/agents.json.
+  v5 bento: one tile per part of the site (live agents, AI labs, insights,
+  selected work) next to a centred identity tile. No counts, no agent or lab
+  names, so the card stays true as the site grows. Every section tile shares
+  one grid: 24px padding, a 330x150 visual box at the top, the caption at the
+  bottom, a ↗ button top right. Labels are 32px so they survive LinkedIn's
+  ~400px thumbnail; the small lines are texture.
 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #000000;
-    --bg-card: #111111;
+    --tile: #0a0e0e;
     --ink: #E5E5E5;
-    --ink-muted: #888888;
+    --ink-muted: #94a09e;
     --accent: #00FFD1;
-    --accent-glow: rgba(0, 255, 209, 0.35);
     --accent-soft: rgba(0, 255, 209, 0.12);
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
     --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
     --font-sans: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1200px; height: 630px; }
-  body {
-    background: var(--bg);
-    font-family: var(--font-sans);
-    color: var(--ink);
-    position: relative;
-    overflow: hidden;
-  }
-  .grid {
-    position: absolute; inset: 0;
+  body { background: var(--bg); font-family: var(--font-sans); color: var(--ink); position: relative; overflow: hidden; }
+
+  .dots { position: absolute; inset: 0;
     background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0);
-    background-size: 32px 32px;
-    mask-image: linear-gradient(to right, rgba(0,0,0,0.9), transparent 75%);
-  }
-  .glow {
-    position: absolute;
-    width: 700px; height: 700px;
-    top: -300px; left: -240px;
-    background: radial-gradient(circle, var(--accent-glow), transparent 62%);
-    filter: blur(20px);
-    opacity: 0.5;
-  }
-  .glow-r {
-    position: absolute;
-    width: 640px; height: 640px;
-    top: -10px; right: -180px;
-    background: radial-gradient(circle, var(--accent-soft), transparent 65%);
-  }
-  .frame {
-    position: absolute; inset: 0;
-    display: flex; align-items: center;
-    padding: 0 64px 0 72px;
-    gap: 48px;
-  }
-  .left { flex: 1; }
+    background-size: 24px 24px; }
+  .halo { position: absolute; width: 820px; height: 820px; left: -260px; top: -300px;
+    background: radial-gradient(circle, rgba(0,255,209,0.20), transparent 60%); }
+  .halo-r { position: absolute; width: 760px; height: 760px; right: -300px; bottom: -380px;
+    background: radial-gradient(circle, rgba(0,255,209,0.14), transparent 60%); }
 
-  .brand {
-    display: inline-flex; align-items: center; gap: 12px;
-    font-family: var(--font-mono);
-    font-size: 26px;
-    color: var(--ink);
-    margin-bottom: 26px;
-  }
-  .brand .mark { width: 44px; height: 44px; flex: none; }
+  .bento { position: absolute; inset: 28px; display: grid;
+    grid-template-columns: 360px 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
+
+  /* Gradient hairline border + glassy fill */
+  .tile { position: relative; overflow: hidden; border-radius: 22px;
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(160deg, #0e1414, var(--tile) 55%) padding-box,
+      linear-gradient(140deg, rgba(0,255,209,0.70), rgba(0,255,209,0.10) 38%, rgba(255,255,255,0.06) 62%, rgba(0,255,209,0.38)) border-box;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06); }
+  .tile::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(90% 70% at 85% 0%, rgba(0,255,209,0.10), transparent 60%); }
+
+  .viz { position: absolute; left: 24px; top: 24px; width: 330px; height: 150px; }
+  .cap { position: absolute; left: 24px; right: 24px; bottom: 22px; }
+  .cap h3 { font-size: 32px; line-height: 1; font-weight: 800; letter-spacing: -0.9px; color: #fff; }
+  .cap p { margin-top: 9px; font-size: 18px; font-weight: 500; color: var(--ink-muted); }
+  .go { position: absolute; top: 20px; right: 20px; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center; background: rgba(0,255,209,0.10); border: 1px solid rgba(0,255,209,0.45); z-index: 2; }
+  .go svg { width: 15px; height: 15px; }
+
+  /* identity, centred */
+  .me { grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 24px 26px; }
+  .me::before { background: radial-gradient(80% 50% at 50% 40%, rgba(0,255,209,0.20), transparent 70%); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 21px; position: relative; }
   .brand b { color: var(--accent); font-weight: 500; }
+  .mark { width: 28px; height: 28px; }
+  .photo { margin-top: auto; width: 208px; height: 208px; border-radius: 50%; padding: 5px; position: relative;
+    background: conic-gradient(from 210deg, var(--accent), rgba(0,255,209,0.10) 40%, rgba(0,255,209,0.55) 70%, var(--accent));
+    box-shadow: 0 0 0 10px rgba(0,255,209,0.06), 0 0 50px rgba(0,255,209,0.38); }
+  .photo img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 4px solid #000; background: #0b0b0b; }
+  .me h1 { margin-top: 28px; font-size: 42px; line-height: 1; font-weight: 800; letter-spacing: -1.3px; color: #fff; position: relative; }
+  .me .role { margin-top: 12px; margin-bottom: auto; font-size: 21px; font-weight: 700; position: relative; }
+  .me .role b { color: var(--accent); }
+  .motto { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; position: relative;
+    background: var(--accent-soft); border: 1px solid rgba(0,255,209,0.40);
+    font-family: var(--font-mono); font-size: 17px; font-weight: 500; color: var(--accent); }
+  .motto i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(0,255,209,0.18), 0 0 10px var(--accent); }
 
-  .name {
-    font-size: 104px;
-    font-weight: 800;
-    line-height: 0.95;
-    letter-spacing: -0.035em;
-    color: #FFFFFF;
-    margin-bottom: 24px;
-    white-space: nowrap;
-  }
-  .title {
-    font-size: 40px;
-    font-weight: 700;
-    color: var(--ink);
-    letter-spacing: -0.01em;
-    line-height: 1.15;
-    margin-bottom: 44px;
-  }
-  .title b { color: var(--accent); font-weight: 700; }
-
-  .proof {
-    display: flex;
-    gap: 0;
-  }
-  .stat {
-    padding: 0 32px;
-    border-left: 2px solid var(--border-strong);
-  }
-  .stat:first-child { padding-left: 0; border-left: 0; }
-  .stat .n {
-    font-size: 64px;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.03em;
-    color: var(--accent);
-    margin-bottom: 10px;
-  }
-  .stat .l {
-    font-size: 23px;
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-
-  .right {
-    flex-shrink: 0;
-    width: 340px;
-    display: flex; flex-direction: column; align-items: center;
-    gap: 26px;
-  }
-  .portrait-ring {
-    width: 320px; height: 320px;
-    border-radius: 50%;
-    padding: 5px;
-    background: linear-gradient(140deg, var(--accent), transparent 60%);
-    box-shadow: 0 0 70px rgba(0,255,209,0.30);
-  }
-  .portrait-ring img {
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    display: block;
-    background: var(--bg-card);
-    border: 3px solid var(--bg);
-  }
-  .badges {
-    display: flex; gap: 6px; justify-content: center;
-  }
-  .badges img {
-    width: 64px; height: 64px;
-    object-fit: contain;
-    display: block;
-  }
+  /* live agents */
+  .live { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid rgba(0,255,209,0.45);
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 1.2px; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(0,255,209,0.2), 0 0 10px var(--accent); }
+  .q { position: absolute; right: 0; top: 44px; padding: 10px 15px; border-radius: 15px 15px 4px 15px; background: #1b2222;
+    border: 1px solid rgba(255,255,255,0.07); font-size: 16px; font-weight: 600; color: #fff; }
+  .a { position: absolute; left: 0; top: 96px; display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 12px;
+    border-radius: 4px 15px 15px 15px; background: var(--accent-soft); border: 1px solid rgba(0,255,209,0.38); }
+  .orb { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c8fff4, var(--accent) 45%, #007a64);
+    box-shadow: 0 0 14px var(--accent); }
 </style>
 </head>
 <body>
-  <div class="grid"></div>
-  <div class="glow"></div>
-  <div class="glow-r"></div>
-  <div class="frame">
-    <div class="left">
+  <div class="dots"></div>
+  <div class="halo"></div>
+  <div class="halo-r"></div>
+
+  <div class="bento">
+    <!-- identity -->
+    <div class="tile me">
       <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 12 V48 H48" fill="none" stroke="#E5E5E5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="12" r="6" fill="#000" stroke="#E5E5E5" stroke-width="5"/><circle cx="48" cy="48" r="6" fill="#000" stroke="#E5E5E5" stroke-width="5"/><circle cx="18" cy="48" r="12" fill="#00FFD1" opacity=".22"/><circle cx="18" cy="48" r="7.5" fill="#00FFD1"/></svg><span>gauravlahoti<b>.dev</b></span></div>
-      <h1 class="name">Gaurav Lahoti</h1>
-      <div class="title">Cloud &amp; <b>AI-Native</b> Architect</div>
-      <div class="proof">
-        <div class="stat"><div class="n">11+</div><div class="l">years in<br>enterprise tech</div></div>
-        <div class="stat"><div class="n">14</div><div class="l">cloud &amp; AI<br>certifications</div></div>
-        <div class="stat"><div class="n">5</div><div class="l">AI agents<br>live on the site</div></div>
-      </div>
+      <div class="photo"><img src="{{PORTRAIT}}" alt=""></div>
+      <h1>Gaurav Lahoti</h1>
+      <div class="role">Cloud &amp; <b>AI-Native</b> Architect</div>
+      <div class="motto"><i></i>building AI in public</div>
     </div>
-    <div class="right">
-      <div class="portrait-ring">
-        <img src="{{PORTRAIT}}" alt="Gaurav Lahoti">
+
+    <!-- live agents -->
+    <div class="tile">
+      <span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="#00FFD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 L11 5 M6 5 H11 V10"/></svg></span>
+      <div class="viz">
+        <span class="live"><i></i>LIVE</span>
+        <div class="q">What can you do?</div>
+        <div class="a"><span class="orb"></span>
+          <svg width="150" height="26" viewBox="0 0 150 26" aria-hidden="true"><g fill="#00FFD1">
+            <rect x="0" y="10" width="5" height="6" rx="2.5"/><rect x="10" y="6" width="5" height="14" rx="2.5"/>
+            <rect x="20" y="2" width="5" height="22" rx="2.5"/><rect x="30" y="7" width="5" height="12" rx="2.5"/>
+            <rect x="40" y="0" width="5" height="26" rx="2.5"/><rect x="50" y="5" width="5" height="16" rx="2.5"/>
+            <rect x="60" y="9" width="5" height="8" rx="2.5"/><rect x="70" y="3" width="5" height="20" rx="2.5"/>
+            <rect x="80" y="7" width="5" height="12" rx="2.5"/><rect x="90" y="1" width="5" height="24" rx="2.5"/>
+            <rect x="100" y="8" width="5" height="10" rx="2.5" opacity=".7"/><rect x="110" y="10" width="5" height="6" rx="2.5" opacity=".5"/>
+            <rect x="120" y="11" width="5" height="4" rx="2" opacity=".35"/><rect x="130" y="11" width="5" height="4" rx="2" opacity=".25"/>
+            <rect x="140" y="11" width="5" height="4" rx="2" opacity=".15"/></g></svg>
+        </div>
       </div>
-      <div class="badges">
-        <img src="{{BADGE:claude-certified-architect-professional}}" alt="">
-        <img src="{{BADGE:aws-ml-specialty}}" alt="">
-        <img src="{{BADGE:gcp-generative-ai-leader}}" alt="">
-        <img src="{{BADGE:gcp-security-engineer}}" alt="">
-        <img src="{{BADGE:aws-ml-engineer-associate}}" alt="">
-      </div>
+      <div class="cap"><h3>Live agents</h3><p>Deployed and ready to try</p></div>
+    </div>
+
+    <!-- AI labs -->
+    <div class="tile">
+      <span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="#00FFD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 L11 5 M6 5 H11 V10"/></svg></span>
+      <svg class="viz" id="cloud" viewBox="0 0 330 150" aria-hidden="true"></svg>
+      <div class="cap"><h3>AI labs</h3><p>Concepts you can click</p></div>
+    </div>
+
+    <!-- insights -->
+    <div class="tile">
+      <span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="#00FFD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 L11 5 M6 5 H11 V10"/></svg></span>
+      <svg class="viz" viewBox="0 0 330 150" aria-hidden="true">
+        <rect x="68" y="14" width="200" height="104" rx="12" fill="#121919" stroke="rgba(255,255,255,0.08)"/>
+        <rect x="34" y="22" width="210" height="108" rx="12" fill="#151d1d" stroke="rgba(255,255,255,0.11)"/>
+        <g transform="translate(0 32)">
+          <rect width="226" height="116" rx="13" fill="#0e1616" stroke="rgba(0,255,209,0.65)" stroke-width="1.5"/>
+          <text x="18" y="31" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="#00FFD1">// decision</text>
+          <rect x="18" y="47" width="176" height="10" rx="5" fill="rgba(255,255,255,0.60)"/>
+          <rect x="18" y="66" width="132" height="10" rx="5" fill="rgba(255,255,255,0.30)"/>
+          <rect x="18" y="90" width="58" height="9" rx="4.5" fill="rgba(0,255,209,0.55)"/>
+          <rect x="84" y="90" width="40" height="9" rx="4.5" fill="rgba(255,255,255,0.14)"/>
+        </g>
+      </svg>
+      <div class="cap"><h3>Insights</h3><p>Engineering decisions, written up</p></div>
+    </div>
+
+    <!-- selected work -->
+    <div class="tile">
+      <span class="go"><svg viewBox="0 0 16 16" fill="none" stroke="#00FFD1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 L11 5 M6 5 H11 V10"/></svg></span>
+      <svg class="viz" viewBox="0 0 330 150" aria-hidden="true">
+        <defs>
+          <linearGradient id="up" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#00FFD1" stop-opacity=".15"/><stop offset="1" stop-color="#00FFD1"/>
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="146" x2="290" y2="146" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+        <rect x="0"   y="112" width="40" height="34"  rx="7" fill="rgba(255,255,255,0.13)"/>
+        <rect x="52"  y="98"  width="40" height="48"  rx="7" fill="rgba(255,255,255,0.17)"/>
+        <rect x="104" y="80"  width="40" height="66"  rx="7" fill="url(#up)" opacity=".55"/>
+        <rect x="156" y="70"  width="40" height="76"  rx="7" fill="url(#up)" opacity=".78"/>
+        <rect x="208" y="52"  width="40" height="94" rx="7" fill="url(#up)"/>
+        <path d="M20 104 C 80 98, 128 80, 172 62 S 232 42, 268 40" fill="none" stroke="#00FFD1" stroke-width="3" stroke-linecap="round"
+              style="filter: drop-shadow(0 0 6px rgba(0,255,209,0.85))"/>
+        <path d="M256 31 L270 40 L257 50" fill="none" stroke="#00FFD1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="cap"><h3>Selected work</h3><p>From use case to outcome</p></div>
     </div>
   </div>
+
+  <script>
+    // Deterministic pseudo-3D point cloud, kept inside the 330x150 visual box,
+    // with one lit, wired cluster at the centre.
+    (function () {
+      const svg = document.getElementById("cloud"), NS = "http://www.w3.org/2000/svg";
+      const set = (el, a) => { Object.entries(a).forEach(([k, v]) => el.setAttribute(k, v)); svg.appendChild(el); return el; };
+      const CX = 150, CY = 80;
+      [[140, 58, 0.12], [96, 40, 0.16], [52, 22, 0.22]].forEach(([rx, ry, o]) =>
+        set(document.createElementNS(NS, "ellipse"), { cx: CX, cy: CY, rx, ry, fill: "none", stroke: "#00FFD1", "stroke-opacity": o, "stroke-width": 1, "stroke-dasharray": "2 6" }));
+      let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      const pts = [];
+      for (let i = 0; i < 140; i++) {
+        const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()), z = rnd();
+        pts.push({ x: CX + Math.cos(a) * (0.12 + 0.88 * r) * 140, y: CY + Math.sin(a) * (0.12 + 0.88 * r) * 62, z });
+      }
+      const hub = { x: CX, y: CY, z: 1 };
+      const d = p => Math.hypot((p.x - CX) / 140, (p.y - CY) / 62);
+      const near = pts.filter(p => d(p) > 0.3 && d(p) < 0.62).sort((p, q) => Math.atan2(p.y - CY, p.x - CX) - Math.atan2(q.y - CY, q.x - CX)).filter((_, i, a) => i % Math.ceil(a.length / 7) === 0);
+      near.forEach(p => set(document.createElementNS(NS, "line"), { x1: CX, y1: CY, x2: p.x, y2: p.y, stroke: "#00FFD1", "stroke-opacity": 0.6, "stroke-width": 1.6 }));
+      pts.forEach(p => {
+        const lit = near.includes(p);
+        const c = set(document.createElementNS(NS, "circle"), { cx: p.x, cy: p.y, r: lit ? 4.2 : 1.4 + p.z * 2.2, fill: lit ? "#00FFD1" : "#a7bcb8", "fill-opacity": lit ? 1 : 0.22 + p.z * 0.45 });
+        if (lit) c.setAttribute("style", "filter: drop-shadow(0 0 6px #00FFD1)");
+      });
+      set(document.createElementNS(NS, "circle"), { cx: CX, cy: CY, r: 6.5, fill: "#00FFD1", style: "filter: drop-shadow(0 0 10px #00FFD1)" });
+      set(document.createElementNS(NS, "circle"), { cx: CX, cy: CY, r: 15, fill: "none", stroke: "#00FFD1", "stroke-opacity": 0.55, "stroke-width": 1.5 });
+    })();
+  </script>
 </body>
 </html>
