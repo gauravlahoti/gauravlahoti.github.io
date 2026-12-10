@@ -1,15 +1,15 @@
 {
   "displayName": "Cost: unexpected always-on Cloud Run",
   "documentation": {
-    "content": "A Cloud Run service other than atlas has averaged close to one instance for 6 hours, or atlas itself ran more than 2 instances for an hour. The first is how the 2026-09 intake test leak looked (min-instances=1 left on after a test). Check `gcloud run services list` and min-instances; run /cost-optimizer. Spec 83.",
+    "content": "A Cloud Run service in gcp-experiments-490306 has averaged close to one instance for 6 hours. Nothing in this project is meant to stay on: live Atlas is hosted on the trial project agents-prototype-deploy, and the copy here is a min-0 spare. This is how the 2026-09 intake test leak and the 2026-12 leftover Atlas copy looked (min-instances=1 left on, about ₹30 a day). Check `gcloud run services list` and min-instances; run /cost-optimizer. Spec 83. If Atlas moves back here at min 1 on purpose, re-add an atlas exemption to this condition.",
     "mimeType": "text/markdown"
   },
   "combiner": "OR",
   "conditions": [
     {
-      "displayName": "Non-atlas service averaging ~1 instance for 6h",
+      "displayName": "Any service averaging ~1 instance for 6h",
       "conditionThreshold": {
-        "filter": "resource.type = \"cloud_run_revision\" AND metric.type = \"run.googleapis.com/container/billable_instance_time\" AND resource.labels.service_name != \"atlas\"",
+        "filter": "resource.type = \"cloud_run_revision\" AND metric.type = \"run.googleapis.com/container/billable_instance_time\"",
         "aggregations": [
           {
             "alignmentPeriod": "3600s",
@@ -21,24 +21,6 @@
         "comparison": "COMPARISON_GT",
         "thresholdValue": 0.8,
         "duration": "21600s",
-        "trigger": { "count": 1 }
-      }
-    },
-    {
-      "displayName": "atlas above 2 instances for 1h",
-      "conditionThreshold": {
-        "filter": "resource.type = \"cloud_run_revision\" AND metric.type = \"run.googleapis.com/container/instance_count\" AND resource.labels.service_name = \"atlas\"",
-        "aggregations": [
-          {
-            "alignmentPeriod": "300s",
-            "perSeriesAligner": "ALIGN_MAX",
-            "crossSeriesReducer": "REDUCE_SUM",
-            "groupByFields": ["resource.label.service_name"]
-          }
-        ],
-        "comparison": "COMPARISON_GT",
-        "thresholdValue": 2,
-        "duration": "3600s",
         "trigger": { "count": 1 }
       }
     }
