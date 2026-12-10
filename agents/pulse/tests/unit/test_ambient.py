@@ -359,6 +359,11 @@ def test_expected_always_on_service_is_not_flagged():
     assert "running all day" not in _email()   # atlas is on purpose
 
 
+def test_paid_project_atlas_is_not_exempt():
+    # Live Atlas runs on the trial project; a min-1 atlas on gcp-experiments is a leak.
+    assert "atlas" not in ambient_data.ALWAYS_ON_OK
+
+
 def test_subject_is_informative_and_dash_free():
     subject = ambient_send.build_subject(_STATS, _COST)
     assert subject == "Weekly Pulse · 150 visitors · 5 avatar chats · ₹312 this month"
