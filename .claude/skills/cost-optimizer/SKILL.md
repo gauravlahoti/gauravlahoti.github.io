@@ -111,8 +111,10 @@ for b in $(gcloud storage buckets list --project $P --format='value(name)'); do
 ```
 
 A secret is "unused" only if no Cloud Run service mounts it **and** `git grep`
-finds no reference. Even then, recommend *disabling* its versions (reversible),
-not deleting.
+finds no reference. Disabling a version saves nothing: Secret Manager bills
+disabled versions too, and only destroyed ones are free. So the saving is only
+real if Gaurav agrees to *destroy* old or unused versions, which can't be undone.
+Disabling is just a safe first step to check nothing breaks.
 
 ## 4. Free-tier check
 
@@ -142,10 +144,13 @@ forecast threshold. Say which projects weren't scanned and why.
 
 For each finding worth acting on, ask with AskUserQuestion (one item at a
 time), with the reversible option first:
-- Cloud Run leak: `gcloud run services update <svc> --min-instances 0`,
+- Cloud Run leak: `gcloud run services update <svc> --min 0` (service-level;
+  `--min-instances 0` only clears the revision-level setting and misses a
+  service-level `run.googleapis.com/minScale`, as on the 2026-12 Atlas copy),
   or delete the service if Gaurav says it's dead.
 - Scheduler: `gcloud scheduler jobs pause <job>` (delete only on request).
-- Secret: `gcloud secrets versions disable <n> --secret <name>`.
+- Secret: `gcloud secrets versions disable <n> --secret <name>` to test, then
+  `gcloud secrets versions destroy` (irreversible) for the actual saving.
 
 `gcloud scheduler jobs delete` takes one job per call. After each change,
 re-run its read-only check to confirm. Then update the memory notes
@@ -160,12 +165,12 @@ confirm with Gaurav before running them.
 A=014177-2DE01D-E2374B; P=gcp-experiments-490306
 CH=projects/$P/notificationChannels/16636717936510693287   # Gaurav's email channel
 B=$(gcloud billing budgets list --billing-account=$A --filter='displayName=gcp_budget' --format='value(name)')
-gcloud billing budgets update $B --billing-account=$A --budget-amount=1200INR \
+gcloud billing budgets update $B --billing-account=$A --budget-amount=1000INR \
   --clear-threshold-rules \
   --add-threshold-rule=percent=0.5 --add-threshold-rule=percent=0.9 \
   --add-threshold-rule=percent=1.0 --add-threshold-rule=percent=1.0,basis=forecasted-spend
 
-# Alert: a non-atlas Cloud Run service averaging ~1 instance for 6h, or atlas >2 instances for 1h.
+# Alert: any Cloud Run service in this project averaging ~1 instance for 6h (no atlas exemption since 2026-12-10; live Atlas is on the trial project).
 # Create only if no policy has this displayName yet.
 gcloud alpha monitoring policies list --project $P --filter='displayName="Cost: unexpected always-on Cloud Run"' --format='value(name)' \
   | grep -q . || gcloud alpha monitoring policies create --project $P \

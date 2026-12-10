@@ -208,10 +208,12 @@ def _cached(name: str):
 
 _PROJECT = "gcp-experiments-490306"
 _REGION = "us-central1"
-# Services that are meant to run an instance all day. Atlas is deliberate
-# (no cold starts for visitors); anything else with min-instances > 0 is how
-# the 2026-09-20 intake test leak looked.
-ALWAYS_ON_OK = {"atlas"}
+# Services in _PROJECT that are meant to run an instance all day. None since
+# 2026-12-07: live Atlas (min 1 on purpose) is hosted on the trial project
+# agents-prototype-deploy, and the `atlas` here is a min-0 spare. Exempting it
+# hid a leftover min-1 copy for three days (~₹30/day). Re-add "atlas" only if
+# Atlas moves back to this project at min 1 on purpose.
+ALWAYS_ON_OK: frozenset[str] = frozenset()
 
 
 def _budget() -> float:
