@@ -51,6 +51,8 @@ The glob is required (`node --test tests/` tries to load the directory as a modu
 | `/add-post <linkedin-url>` | Fetch post title, confirm, prepend to `posts.json`, build its insight page |
 | `/announce <post or lab>` | Put a post or lab on the top announcement bar |
 | `/linkedin-post-writer` | Draft or polish a LinkedIn post in Gaurav's voice |
+| `/video` | Animated concept-explainer reel end to end (script → silent draft → voice → final, cover, post copy). All video work lives in the git-ignored `.private/videos/`; read its `STYLE.md` first |
+| `/video-publish` | Post a finished video: Instagram Reel, YouTube Short (Private), Loop auto-DM, pinned comment |
 | `/makevideo-long` | 16:9 narrated, captioned tour video + thumbnail (YouTube, LinkedIn), with YouTube chapters |
 | `/makevideo-short` | 9:16 short for Reels and Shorts: voice, word-by-word captions, 1080×1920 cover |
 | `/diagram-agent` | Architecture SVG for an agent, in the Live Agents card style |
