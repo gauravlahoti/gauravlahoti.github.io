@@ -187,6 +187,22 @@ body.is-scrolling .nav-inner {
     --channel-soft:  var(--brand-instagram-soft);
     --channel-glow:  var(--brand-instagram-glow);
 }
+/* Instagram is the one channel we want noticed (Agents Decoded): it rests in its
+   brand colour with a slow glow, while mail, LinkedIn and GitHub stay grey. */
+.nav-channel[aria-label^="Instagram"] {
+    color: var(--channel-color);
+    animation: nav-channel-breathe 2.8s ease-in-out infinite;
+}
+/* The glyph itself wears Instagram's original gradient; pages without the
+   gradient definition fall back to the flat brand colour. */
+.nav-channel[aria-label^="Instagram"] svg { fill: url(#ig-gradient) var(--channel-color); }
+@keyframes nav-channel-breathe {
+    0%, 100% { filter: drop-shadow(0 0 5px var(--channel-glow)); }
+    50%      { filter: drop-shadow(0 0 1px var(--channel-glow)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nav-channel[aria-label^="Instagram"] { animation: none; filter: drop-shadow(0 0 4px var(--channel-glow)); }
+}
 .nav-channel svg {
     transition:
         transform var(--dur-fast) var(--ease-out),
