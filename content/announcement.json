@@ -1,11 +1,11 @@
 {
   "_readme": "Top-of-page announcement. Shows for 7 days from startsOn, then disappears on its own. Set kind to post or lab. Edit this one file to change it.",
-  "id": "switchboard-llm-calls-2026-12-03",
+  "id": "agents-decoded-2026-12-13",
   "kind": "post",
-  "text": "Half my agent's model calls never touched an LLM.",
-  "mobileText": "Half the calls skip LLMs",
-  "cta": "Read the post",
-  "href": "https://www.linkedin.com/posts/glahoti_agenticai-aiarchitecture-aiagents-ugcPost-7534230945210609664-z1M-/",
-  "startsOn": "2026-12-03",
+  "text": "Follow Agents Decoded on IG for AI concepts",
+  "mobileText": "Agents Decoded on IG",
+  "cta": "Learn more",
+  "href": "https://www.instagram.com/agentsdecoded/",
+  "startsOn": "2026-12-13",
   "durationDays": 7
 }
