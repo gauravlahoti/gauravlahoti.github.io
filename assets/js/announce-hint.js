@@ -15,7 +15,7 @@
 // the page. Expiry is computed from the date here, so the hint switches itself
 // off after durationDays with no publish.
 (function () {
-    var ANN = {"id":"switchboard-llm-calls-2026-12-03","startsOn":"2026-12-03","durationDays":7};
+    var ANN = {"id":"agents-decoded-2026-12-13","startsOn":"2026-12-13","durationDays":7};
 
     if (!ANN) return;
     var start = Date.parse(ANN.startsOn + "T00:00:00");

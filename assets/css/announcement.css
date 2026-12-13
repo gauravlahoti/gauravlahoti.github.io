@@ -75,20 +75,20 @@
    exists (--banner-reserve), so keep the two in step. */
 @media (max-width: 720px) {
     .announce {
-        justify-content: flex-start;
-        gap: var(--space-2);
+        justify-content: center;
+        gap: var(--space-3);
         min-height: 44px;
-        /* Centred on the screen like the hero heading below it. The arrow and
-           the close button sit on the right, so the left padding mirrors the
-           space they take (gap + 28px arrow + gap + 32px close), which puts
-           the text column's middle on the screen's middle. */
-        padding: var(--space-1) 0 var(--space-1) calc(var(--space-2) + 28px + var(--space-2) + 32px);
+        /* The text and the round arrow sit together as one group in the middle
+           of the bar, so the tap target is right beside the words. The close
+           button is pinned to the right edge (as on laptops); the padding on
+           both sides is the room it takes, so the group stays centred. */
+        padding: var(--space-1) var(--space-10);
         font-size: calc(var(--text-sm) - 1px);
         line-height: 1.35;
         text-align: center;
     }
     .announce-text {
-        flex: 1;
+        flex: 0 1 auto;
         min-width: 0;
         display: -webkit-box;
         -webkit-line-clamp: 4;
@@ -110,15 +110,8 @@
         border-radius: 50%;
         font-size: var(--text-sm);
     }
-    .announce-close {
-        position: static;
-        transform: none;
-        flex: none;
-        width: 32px;
-        height: 32px;
-        margin: 0;
-    }
 }
+
 @media (prefers-reduced-motion: no-preference) {
     .announce { animation: announce-in var(--dur-slow) var(--ease-out) both; }
     @keyframes announce-in { from { opacity: 0; } to { opacity: 1; } }
