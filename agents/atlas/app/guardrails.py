@@ -242,7 +242,8 @@ def canonical_instagram(url: str) -> str:
     return url if path == "/agentsdecoded" or path.startswith("/agentsdecoded/") else INSTAGRAM_URL
 
 
-def _strip_disallowed_urls(text: str) -> str:
+def _strip_disallowed_urls(text: str, final: bool = False) -> str:
+    # final=True: the text is complete, so a URL at its end is judged too.
     # First: gate paths on the portfolio domain before the general filter would
     # wave them through (the host IS allowed, the path may be fictional).
     def _replace_portfolio(match: re.Match[str]) -> str:
@@ -251,7 +252,7 @@ def _strip_disallowed_urls(text: str) -> str:
         # Same streaming caveat as below: a URL flush against the end of the
         # chunk may still be growing, and a half-arrived `/ai-labs/mcp-lab/`
         # must not be judged on its prefix. Re-evaluated on the next chunk.
-        if match.end() == len(text):
+        if not final and match.end() == len(text):
             return url
         # Bare root, or a same-page anchor like /#insights.
         if path in ("", "/") or path.startswith("/#"):
@@ -268,7 +269,7 @@ def _strip_disallowed_urls(text: str) -> str:
     # Instagram: only his page. Same streaming caveat: a URL flush against
     # the end of the chunk may still be growing, so leave it for next time.
     text = _INSTAGRAM_URL_RE.sub(
-        lambda m: m.group(0) if m.end() == len(text) else canonical_instagram(m.group(0)), text)
+        lambda m: m.group(0) if (not final and m.end() == len(text)) else canonical_instagram(m.group(0)), text)
 
     def _replace(match: re.Match[str]) -> str:
         url = match.group(0)
@@ -281,11 +282,50 @@ def _strip_disallowed_urls(text: str) -> str:
         # be re-evaluated when the next chunk arrives. This prevents allowed
         # subdomains (e.g. agentic-rag.gauravlahoti.dev) from being stripped
         # as "(link removed)" when the streaming boundary falls mid-URL.
-        if match.end() == len(text):
+        if not final and match.end() == len(text):
             return url
         return "(link removed)"
 
     return _URL_RE.sub(_replace, text)
+
+
+class UrlTailGuard:
+    """Judges every URL once it is whole, across streamed chunks.
+
+    after_model_callback sees one chunk at a time and must leave a URL at the
+    chunk's end alone (it may still be growing). Nothing looked at it again,
+    so a wrong link that ended a chunk, like instagram.com/aiagentsdecoded/,
+    reached the visitor. This holds a trailing URL, or the start of one,
+    until the next chunk (or the end of the reply) and then applies the same
+    URL rules to the whole.
+    """
+
+    _TAIL_RE = re.compile(r"https?://[^\s<>()\[\]\"',}]*$", re.IGNORECASE)
+    _SCHEMES = ("https://", "http://")
+
+    def __init__(self) -> None:
+        self._held = ""
+
+    def _split(self, buf: str) -> int:
+        m = self._TAIL_RE.search(buf)
+        if m:
+            return m.start()
+        low = buf.lower()
+        for n in range(len("https://") - 1, 0, -1):
+            if any(sch.startswith(low[-n:]) for sch in self._SCHEMES) and len(low) >= n:
+                return len(buf) - n
+        return len(buf)
+
+    def push(self, text: str) -> str:
+        buf = self._held + text
+        cut = self._split(buf)
+        self._held = buf[cut:]
+        head = buf[:cut]
+        return _strip_disallowed_urls(head) if head else ""
+
+    def flush(self) -> str:
+        held, self._held = self._held, ""
+        return _strip_disallowed_urls(held, final=True) if held else ""
 
 
 def after_model_callback(
