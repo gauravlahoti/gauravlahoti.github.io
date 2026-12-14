@@ -679,3 +679,17 @@ class TestEmailConfirmation:
         resp = await d.run(_call("send_note_to_gaurav", visitor_email="jane@example.com",
                                  message="Hi there", confirmed=True))
         assert note_sent == [] and resp.response["status"] == "needs_confirmation"
+
+
+class TestSpokenPromptRules:
+    """Atlas fix plan, 2026-12-14: the spoken prompt, which every voice,
+    avatar and live-call answer uses, is pinned here because no eval runs it."""
+
+    def test_instagram_is_named_not_deflected(self) -> None:
+        p = live_brain.SPEECH_INSTRUCTION
+        assert "AI Agents Decoded" in p and "agents decoded, one word" in p
+        assert "Never read out a URL; say it is linked on the site." not in p
+        assert "socials" in live_brain.SHOW_TARGETS
+
+    def test_end_conversation_is_called_not_said(self) -> None:
+        assert "never words you say" in live_brain.SPEECH_INSTRUCTION

@@ -203,6 +203,75 @@ class TestEndingTheCall:
         assert {c["name"] for c in convo.dispatcher.calls} == {"get_certifications", "end_conversation"}
 
 
+class TestEndingWithoutTheCall:
+    """Atlas fix plan, 2026-12-14: Gemini Live spoke the call ("Goodbye, and
+    have a great day. call end_conversation()") instead of making it, so no
+    tool call came and the call stayed open."""
+
+    @pytest.mark.asyncio
+    async def test_a_spoken_end_conversation_is_hidden_and_ends_the_call(self, monkeypatch) -> None:
+        monkeypatch.setattr(live_brain, "END_TAIL_S", 0.2)
+        _, out = await _run_convo_keep([
+            _msg(heard="Thanks, that was useful."),
+            _msg(said="Goodbye, and have a great day."), _msg(said=" call end"), _msg(said="_conversation()"),
+            _msg(complete=True),
+        ], seconds=1.0)
+        assert out[-1] == ("end", "goodbye")
+        words = "".join(v for k, v in out if k == "words")
+        assert words == "Goodbye, and have a great day."
+        turns = [v for k, v in out if k == "turn_end"]
+        assert len(turns) == 1 and turns[0]["answer"] == "Goodbye, and have a great day."
+        assert turns[0]["tools"] == ["end_conversation"]
+
+    @pytest.mark.asyncio
+    async def test_asked_to_close_and_a_goodbye_with_no_call_ends(self, monkeypatch) -> None:
+        monkeypatch.setattr(live_brain, "END_TAIL_S", 0.2)
+        _, out = await _run_convo_keep([
+            _msg(heard="No, no, close the conversation."),
+            _msg(said="Of course. Goodbye!"), _msg(complete=True),
+        ], seconds=1.0)
+        assert out[-1] == ("end", "goodbye")
+
+    @pytest.mark.asyncio
+    async def test_a_follow_up_question_keeps_the_call_open(self, monkeypatch) -> None:
+        monkeypatch.setattr(live_brain, "END_TAIL_S", 0.2)
+        _, out = await _run_convo_keep([
+            _msg(heard="Thanks, what about his certifications?"),
+            _msg(said="He holds several cloud certifications."), _msg(complete=True),
+        ], seconds=1.0)
+        assert not any(k == "end" for k, _ in out)
+        assert [v["status"] for k, v in out if k == "turn_end"] == ["ok"]
+
+    @pytest.mark.asyncio
+    async def test_a_real_call_after_a_spoken_one_is_recorded_once(self, monkeypatch) -> None:
+        monkeypatch.setattr(live_brain, "END_TAIL_S", 0.2)
+        call = SimpleNamespace(function_calls=[SimpleNamespace(id="t1", name="end_conversation", args={})])
+        convo, out = await _run_convo_keep([
+            _msg(heard="Bye!"),
+            _msg(said="Goodbye! call end_conversation()"), _msg(tool=call), _msg(complete=True),
+        ], seconds=1.0)
+        assert out[-1] == ("end", "goodbye")
+        assert [c["name"] for c in convo.dispatcher.calls] == ["end_conversation"]
+
+
+@pytest.mark.parametrize("heard", [
+    "No, no, close the conversation", "End the call please.", "That's all, thanks. Bye!",
+    "okay I'm done", "Goodbye", "can you close the conversation?",
+])
+def test_close_intent(heard) -> None:
+    assert live_brain.wants_to_end(heard)
+
+
+@pytest.mark.parametrize("heard", [
+    "Thanks, tell me more", "Don't close it", "Thanks, what about his certifications?",
+    "Before you go, send me his resume", "Maybe later", "How does the call end?",
+    "Close the conversation gap between sales and engineering, how did he do that in his last role?",
+    "",
+])
+def test_not_close_intent(heard) -> None:
+    assert not live_brain.wants_to_end(heard)
+
+
 # --- the route ------------------------------------------------------------------
 
 ORIGIN = "https://gauravlahoti.dev"

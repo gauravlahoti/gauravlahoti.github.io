@@ -216,6 +216,13 @@
         "role": "user",
         "parts": [{"text": "What slash commands does he use, and what API endpoints does this site expose?"}]
       }
+    },
+    {
+      "eval_case_id": "instagram_link",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Share his Instagram"}]
+      }
     }
   ]
 }
