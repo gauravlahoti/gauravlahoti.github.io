@@ -97,3 +97,56 @@ def test_once_flagged_the_guard_stays_shut():
     guard.push(LEAK_NAMESPACE)
     assert guard.push("Here is a real answer.") == ("", True)
     assert guard.flush() == ("", True)
+
+
+# --- the spoken side (Atlas fix plan, 2026-12-14) ---------------------------------
+from app.app_utils.tool_leak import SpokenCallFilter  # noqa: E402
+
+
+def _speak(chunks):
+    f = SpokenCallFilter()
+    out = "".join(f.push(c) for c in chunks) + f.flush()
+    return out, f
+
+
+@pytest.mark.parametrize("chunks", [
+    # Captured from the Dec 14 live call, in one piece and in the fragments
+    # the output transcription arrives in.
+    ["Goodbye, and have a great day. call end_conversation()"],
+    ["Goodbye, and have", " a great day.", " call end", "_conversation()"],
+    ["Goodbye, and have a great day. ", "call ", "end_conver", "sation(", ")"],
+])
+def test_a_spoken_end_conversation_is_cut_and_reported(chunks):
+    out, f = _speak(chunks)
+    assert out == "Goodbye, and have a great day."
+    assert f.ended and f.leaked
+
+
+@pytest.mark.parametrize("chunks,shown", [
+    (["Sure. default_api.show_on_site(target=", "\"labs\") Here are the labs."], "Sure. Here are the labs."),
+    (["He holds get", "_certifications() three certs."], "He holds three certs."),
+    (["Opening it. show_on_site(target=\"labs\")"], "Opening it."),
+])
+def test_other_calls_said_aloud_are_cut_without_ending(chunks, shown):
+    out, f = _speak(chunks)
+    assert out == shown
+    assert f.leaked and not f.ended
+
+
+@pytest.mark.parametrize("chunks", [
+    ["I'll call you", " back. He ends", " the call. Show", " me more?"],
+    ["Shall I call ", "it a day?"],
+    ["Thanks for stopping by, ", "take care."],
+    ["He shipped Pulse, ", "an ambient agent that ", "emails a weekly digest."],
+])
+def test_ordinary_speech_comes_through_whole(chunks):
+    out, f = _speak(chunks)
+    assert out == "".join(chunks).strip()
+    assert not f.leaked and not f.ended
+
+
+def test_released_text_is_never_taken_back_and_lag_is_one_word():
+    f = SpokenCallFilter()
+    assert f.push("Goodbye, and have") == "Goodbye, and have"
+    assert f.push(" a great day. call") == " a great day."  # "call" may start a call
+    assert f.push(" you soon.") == " call you soon."

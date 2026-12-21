@@ -75,6 +75,7 @@ from app.guardrails import (
     INJECTION_REPLY_PREFIX,
     REPLY_MODES,
     TOO_LONG_REPLY_PREFIX,
+    UrlTailGuard,
     has_contact_intent,
 )
 from app.rate_limit import limiter
@@ -674,6 +675,8 @@ async def _stream_agent(
     # Spec 67: no em/en dashes in anything Atlas writes (see dashes.py).
     # Spec 67: and no email address Atlas wasn't given (see emails.py).
     dash_guard = _OutputFilter(visitor_emails, contact_intent)
+    # Last stage before the visitor: judges a URL once whole, across chunks.
+    url_guard = UrlTailGuard()
     thought_guard = _OutputFilter(visitor_emails, contact_intent)
     # pending: holds back chars that might be the start of [[META]]
     pending = ""
@@ -916,7 +919,9 @@ async def _stream_agent(
                         if shown:
                             if ttf_delta_ms is None:
                                 ttf_delta_ms = int((time.monotonic() - start) * 1000)
-                            yield _sse({"delta": shown})
+                            shown = url_guard.push(shown)
+                            if shown:
+                                yield _sse({"delta": shown})
 
         except Exception as exc:
             logger.exception("agent-chat stream failed")
@@ -924,6 +929,7 @@ async def _stream_agent(
             error_message = repr(exc)[:500]
             held, _ = lead_guard.flush()
             held = dash_guard.push(held) + dash_guard.flush() if held else dash_guard.flush()
+            held = url_guard.push(held) + url_guard.flush() if held else url_guard.flush()
             if held:
                 yield _sse({"delta": held})
             yield _sse({"delta": _failure_reply(exc)})
@@ -941,6 +947,7 @@ async def _stream_agent(
             user_visible, pending, meta_open, meta_parts = [], "", False, []
             lead_guard = NoteFilter()
             leak_guard = ToolLeakGuard()
+            url_guard = UrlTailGuard()
             leaked = False
             step_streamed = False
             if status == "ok":
@@ -965,6 +972,7 @@ async def _stream_agent(
         if note:
             yield _sse({"thinking": dash_guard.whole(note)})
         shown = dash_guard.push(shown) if shown else ""
+        shown = url_guard.push(shown) if shown else ""
         if shown:
             yield _sse({"delta": shown})
         pending = ""
@@ -976,12 +984,14 @@ async def _stream_agent(
         if note:
             yield _sse({"thinking": dash_guard.whole(note)})
         shown = dash_guard.push(shown) if shown else ""
+        shown = url_guard.push(shown) if shown else ""
         if shown:
             yield _sse({"delta": shown})
     held, note = lead_guard.flush()
     if note:
         yield _sse({"thinking": dash_guard.whole(note)})
     held = (dash_guard.push(held) if held else "") + dash_guard.flush()
+    held = (url_guard.push(held) if held else "") + url_guard.flush()
     if held:
         yield _sse({"delta": held})
     tail = thought_guard.flush()

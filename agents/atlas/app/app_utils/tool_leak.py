@@ -92,3 +92,100 @@ class ToolLeakGuard:
         self._decided = True
         out, self._buf = self._buf, ""
         return out, False
+
+
+# --- the spoken side: a tool call said as words (Atlas fix plan, 2026-12-14) ---
+# Gemini Live now and then speaks a call instead of making it: the captions of
+# a hands-free call read "Goodbye, and have a great day. call end_conversation()",
+# no tool call arrived, and the call stayed open. Unlike the text path, the
+# words can't be retried (the audio has already played), so this filter only
+# keeps the call out of the captions and the logged answer, and reports when
+# the call was end_conversation so the caller can end the call anyway.
+#
+# A call is one unbroken token (snake_case name, ADK namespace, or tool-code
+# wrapper, with its argument list), optionally led by "call" or "calling".
+_CALL_TOKEN = r"""(?:
+    (?:default_api\.)?(?:end_conversation|show_on_site|send_resume|send_note_to_gaurav|get_[a-z_]+)
+        (?:\s*\([^)]*\)?)?
+  | default_api\S*
+  | tool_code\S*
+  | [a-z]+(?:_[a-z]+)+\s*\([^)]*\)?
+)"""
+_SPOKEN_CALL_RE = re.compile(
+    r"\s*(?:\b(?:call|calling)\s+)?\b" + _CALL_TOKEN, re.IGNORECASE | re.VERBOSE
+)
+_END_CALL_RE = re.compile(r"end_conversation", re.IGNORECASE)
+# What a call can start with, so a fragment ending in one is held a moment.
+_CALL_STARTS = ("call", "calling", "default_api", "tool_code", "end_conversation",
+                "show_on_site", "send_resume", "send_note_to_gaurav", "get_")
+_SPOKEN_HOLD_LIMIT = 120
+
+
+def _hold_from(text: str) -> int:
+    """Index where the part that might still turn into a call begins: the
+    last word if it could start one ("call", "end_", "get_pro"), the "call"
+    before it, or a name whose argument list is still open."""
+    tail = text.rstrip()
+    hold = len(tail)  # trailing space waits for the next word
+    words = list(re.finditer(r"\S+", tail))
+    if words:
+        last = words[-1]
+        w = last.group(0).lower()
+        if "_" in w or "(" in w or any(k.startswith(w) for k in _CALL_STARTS):
+            hold = last.start()
+            if len(words) > 1 and words[-2].group(0).lower() in ("call", "calling"):
+                hold = words[-2].start()
+    open_at = tail.rfind("(")
+    if open_at != -1 and ")" not in tail[open_at:]:
+        name = re.search(r"(\S+)\s*$", tail[:open_at])
+        if name and "_" in name.group(1):
+            hold = min(hold, name.start(1))
+    while hold > 0 and text[hold - 1].isspace():
+        hold -= 1
+    return hold
+
+
+class SpokenCallFilter:
+    """push(chunk) -> caption text to release. A call said as words never
+    reaches the captions; `ended` turns True once one was end_conversation.
+
+    Fragments that could be the start of a call ("call", "end_", "get_pro")
+    are held until the next fragment or `flush()`, so the visible delay is at
+    most one word. Released text is never taken back.
+    """
+
+    def __init__(self) -> None:
+        self._raw = ""
+        self._sent = 0
+        self.ended = False
+        self.leaked = False
+
+    def _clean(self, text: str) -> str:
+        def drop(m: re.Match) -> str:
+            self.leaked = True
+            if _END_CALL_RE.search(m.group(0)):
+                self.ended = True
+            return ""
+        return _SPOKEN_CALL_RE.sub(drop, text)
+
+    def push(self, chunk: str) -> str:
+        self._raw += chunk
+        clean = self._clean(self._raw)
+        hold = _hold_from(clean)
+        if len(clean) - hold > _SPOKEN_HOLD_LIMIT:
+            hold = len(clean)
+        return self._release(clean, hold)
+
+    def flush(self) -> str:
+        """End of a generation: release what was held, and start afresh."""
+        clean = self._clean(self._raw)
+        out = self._release(clean, len(clean.rstrip()))
+        self._raw, self._sent = "", 0
+        return out
+
+    def _release(self, clean: str, upto: int) -> str:
+        if upto <= self._sent:
+            return ""
+        out = clean[self._sent:upto]
+        self._sent = upto
+        return out

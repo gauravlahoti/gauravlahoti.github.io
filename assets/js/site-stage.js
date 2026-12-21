@@ -20,6 +20,7 @@ export const SITE_TARGETS = {
     "engineering-loops": { path: "/ai-labs/engineering-loops/", title: "Engineering Loops lab" },
     "agent-ready":       { path: "/ai-labs/agent-ready/",       title: "Agent-Ready Web lab" },
     "live-agents":       { path: "/live-agents/",               title: "Live Agents" },
+    "socials":           { section: "top",      title: "Channels" },
 };
 
 // Spec 80: things inside pages. The server checks agent ids against
